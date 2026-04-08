@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="" name="description" />
+<meta content="" name="author" />
+<title>学生信息</title>
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+	
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/bootstrap-select/css/bootstrap-select.min.css">
+<!-- Font Awesome -->
+<link
+	href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css"
+	rel="stylesheet" />
+<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+<!-- Theme style -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<!-- nice-validator-1.0.8 -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/plugins/niceValidator/jquery.validator.css">
+
+<link rel="stylesheet"
+	href="/static/plugins/bootstrap-switch/css/bootstrap-switch.css">
+
+<link rel="stylesheet"
+	href="${request.contextPath}/static/css/style.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/plugins/webuploader-0.1.5/webuploader.css">
+<style>
+	.myself-select{
+		display: inline-block;
+	}
+	.img{
+		width: 85px;
+	    height: 85px;
+	    position: relative;
+	    margin:5px 0px;
+	    text-align: center; 
+	    line-height: 85px;
+	}
+	 .img img{
+	    margin: 0 auto;
+		max-width: 100%;
+		max-height: 80px;
+	}
+	.img .close{
+		position: absolute;
+	    	right: -11px;
+	    top: -5px;
+	    	z-index: 1;
+	    	background: url("/static/css/images/close.png") center center no-repeat;
+	    	height: 16px;
+	    width: 16px;
+	    	background-size:100%;
+	    	opacity:1; 
+	}
+	
+</style>
+</head>
+<body>
+	<div class="body-content-main" style="width:90%;">
+		<form id="editForm">
+			<input type="hidden" id="userId" name="userId" value="${student.userId!}">
+			<div class="formDiv">
+				<div class="widget-body">
+					<table class="form" style="margin-top: 25px;">
+						<tr>
+							<th class="formTitle">
+								<label for="username" class="control-label required">用户名</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="username" name="username" placeholder="用户名" class="form-control " value="${student.username!}" maxlength="30" />
+							</td>
+							<th class="formTitle">
+								<label for="password" class="control-label">密码</label>
+							</th>
+							<td class="formValue">
+								<input type="password" id="password" name="password" placeholder="如不修改请留空" class="form-control " value="" maxlength="30" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="name" class="control-label required">姓名</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="name" name="name" placeholder="姓名" class="form-control " value="${student.name!}" maxlength="20" />
+							</td>
+							<th class="formTitle">
+								<label for="phoneNumber" class="control-label required">电话</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="phoneNumber" name="phoneNumber" placeholder="请输入电话" class="form-control " value="${student.phoneNumber!}" maxlength="20" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="email" class="control-label">邮箱</label>
+							</th>
+							<td class="formValue">
+								<input type="email" id="email" name="email" placeholder="邮箱" class="form-control " value="${student.email!}" maxlength="50" />
+							</td>
+							<th class="formTitle">
+								<label for="age" class="control-label">年龄</label>
+							</th>
+							<td class="formValue">
+								<input type="number" id="age" name="age" placeholder="年龄" class="form-control " value="${student.age!}" min="0" max="150" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="educationLevel" class="control-label">教育水平</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="educationLevel" name="educationLevel" placeholder="教育水平" class="form-control " value="${student.educationLevel!}" maxlength="20" />
+							</td>
+							<th class="formTitle">
+								<label for="address" class="control-label">地址</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="address" name="address" placeholder="地址" class="form-control " value="${student.address!}" maxlength="50" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="interests" class="control-label">兴趣</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="interests" name="interests" placeholder="兴趣" class="form-control " value="${student.interests!}" maxlength="50" />
+							</td>
+							<th class="formTitle">
+								<label for="profession" class="control-label">职业</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="profession" name="profession" placeholder="职业" class="form-control " value="${student.profession!}" maxlength="50" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="jobYears" class="control-label">工作年限</label>
+							</th>
+							<td class="formValue">
+								<input type="number" id="jobYears" name="jobYears" placeholder="工作年限" class="form-control " value="${student.jobYears!}" min="0" max="50" />
+							</td>
+							<th class="formTitle">
+								<label for="skills" class="control-label">技能</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="skills" name="skills" placeholder="技能" class="form-control " value="${student.skills!}" maxlength="100" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="targetPosition" class="control-label">目标职位</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="targetPosition" name="targetPosition" placeholder="目标职位" class="form-control " value="${student.targetPosition!}" maxlength="50" />
+							</td>
+							<th class="formTitle">
+								<label for="status" class="control-label">状态</label>
+							</th>
+							<td class="formValue">
+								<select id="status" name="status" class="form-control">
+									<option value="active" ${(student.status!'active') == 'active' ? 'selected' : ''}>活跃</option>
+									<option value="inactive" ${(student.status!'active') == 'inactive' ? 'selected' : ''}>未激活</option>
+									<option value="locked" ${(student.status!'active') == 'locked' ? 'selected' : ''}>锁定</option>
+								</select>
+							</td>
+						</tr>
+					</table>
+					<div class="footer-btns abs-footer">
+						<a id="btn_save" class="btn btn-primary btn-primary-self-sure">保存</a>
+						<a href="javascript:closeCurrentIf()" class="btn btn-primary btn-primary-self-cancel">取消</a>
+					</div>
+				</div>
+			</div>
+		</form>
+		<form id="fileForm" method="post" enctype="multipart/form-data">
+			<input type="file" id="file" name="file" style="left:-9999px;position:absolute;">
+			<input type="hidden" name="pathCode" value="uias"/>
+		</form>
+	</div>
+</body>
+</html>
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+
+<script src="${request.contextPath}/static/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+
+<!-- nice-validator-1.0.8 -->
+<script src="${request.contextPath}/static/plugins/niceValidator/jquery.validator.min.js"></script>
+<script src="${request.contextPath}/static/plugins/niceValidator/local/zh-CN.js"></script>
+
+<script type="text/javascript" src="/static/plugins/bootstrap-switch/js/bootstrap-switch.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+<script src="${request.contextPath}/static/js/script.js"></script>
+
+<script type="text/javascript">
+var lock = false; //用一个变量加锁
+	$(function() {
+		$("#editForm").validator({
+			fields : {
+				username : "用户名:required;",
+				name: "姓名:required;",
+				phoneNumber : "电话:required;",
+				email: "邮箱:required;",
+				age: "年龄:required;",
+				educationLevel: "教育水平:required;",
+				address: "地址:required;",
+				interests: "兴趣:required;",
+			},
+			theme : "yellow_top",
+			valid : function(form) {
+                if (lock) {return;}
+                lock = true;
+				var me = this;
+				// 提交表单之前，hold住表单，并且在以后每次hold住时执行回调
+				me.holdSubmit(true);
+				$.ajax({
+					url : "${ctxPath!}/tcms/student/save",
+					data : $("#editForm").serialize(),
+					type : "POST",
+					dataType : "json",
+					success : function(result) {
+						// 提交表单成功后，释放hold，就可以再次提交
+						if (result.code == 0) {
+							showSuccessDialog({
+								msg:"学生保存成功",
+								fn:function(){
+									$.fn.modalClose();
+									top.refreshTab();
+								}
+							});
+						} else {
+							showWarningDialog({msg:result.message});
+							me.holdSubmit(false);
+							lock = false;
+						}
+					},
+					error : function() {
+						me.holdSubmit(false);
+						lock = false;
+					}
+				});
+			}
+		}).on("click", "#btn_save", function(e) {
+			$(e.delegateTarget).trigger("validate");
+		});
+		$("#btn_close").click(function() {
+			$.fn.modalClose();
+		});
+	});
+	function uploadFile(obj){
+		document.getElementById("file").click();
+		var isFlag = false;
+		$("#file").change(function (e) {
+			var file = e.target.files[0] // 上传文件的 File 对象
+			var reader = new FileReader()
+
+			reader.readAsArrayBuffer(file) // 读取成二进制
+			reader.onload = function (e) {
+				var fileData = this.result
+
+				var xhr = new XMLHttpRequest()
+				// --------------------------------------------------------------------
+				// 特别注意
+				// --------------------------------------------------------------------
+				// 在客户端/浏览器端储存 x-ti-app-id 和 x-ti-secret-code 是一件风险极大的事情
+				// 极易造成 x-ti-app-id 和 x-ti-secret-code 的泄露。
+				// 非特殊情况，请勿在客户端/浏览器存储 x-ti-app-id 和 x-ti-secret-code
+				// 本示例代码仅供演示参考，请勿直接用于生产环境。
+
+				// 请登录后前往 "工作台-账号设置-开发者信息" 查看 x-ti-app-id
+				// 示例代码中 x-ti-app-id 非真实数据
+				var appId = 'e5dd91781209b60bee12c0c7e1f2e6c5'
+				// 请登录后前往 "工作台-账号设置-开发者信息" 查看 x-ti-secret-code
+				// 示例代码中 x-ti-secret-code 非真实数据
+				var secretCode = '804b4f2c9e9a5ade5f6cb40db345062a'
+				// 身份证识别 服务URL
+				var url = 'https://api.textin.com/robot/v1.0/api/id_card'
+
+				xhr.open('POST', url)
+				xhr.setRequestHeader('x-ti-app-id', appId)
+				xhr.setRequestHeader('x-ti-secret-code', secretCode)
+
+				xhr.onreadystatechange = function () {
+					if (xhr.readyState === 4) {
+						xhr.onreadystatechange = null
+						var response = xhr.response
+						var obj = {}
+						try {
+							obj = JSON.parse(response) // 转化为对象
+						} catch (e) {
+
+						}
+
+						if (!obj.result) return
+						var list = obj.result.item_list
+						if (!list || !list.length) return
+						// 地址
+						const address = list[0].value;
+						$("#address").val(address)
+						// 性别
+						const sex = list[1].value
+						$("#sex").val(sex)
+						// 民族
+						const nation = list[2].value
+						$("#nation").val(nation)
+						// 身份证号
+						const idCard = list[3].value
+						$("#idCard").val(idCard)
+						// 出生年月日
+						const barthDay = list[4].value
+						$("#barthDay").val(barthDay)
+						// 姓名
+						const name = list[5].value
+						$("#name").val(name)
+						console.log(list)
+					}
+				}
+				xhr.send(fileData)
+			}
+		});
+	}
+	function delFile(obj){
+		const uploadSpan = $(obj).closest("#uploadSpan");
+		$("input[name='fileUrl']").val('');
+        $("input[name='fileName']").val('');
+        uploadSpan.remove();
+        if ($(".btn-add-file").hasClass("hide")) {
+        	$(".btn-add-file").removeClass("hide");
+        }
+    }
+</script>

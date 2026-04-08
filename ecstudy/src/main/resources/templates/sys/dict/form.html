@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+    <head>
+        <meta charset="utf-8" />
+        <title>公路运输管理平台</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <meta content="" name="description" />
+        <meta content="" name="author" />
+        <!-- Bootstrap 3.3.6 -->
+        <link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+
+        <!-- Select2 -->
+        <link rel="stylesheet" href="${request.contextPath}/static/plugins/select2/css/select2.min.css">
+
+        <!-- Font Awesome -->
+        <link rel="stylesheet" href="${request.contextPath}/static/plugins/font-awesome/css/font-awesome.min.css">
+
+        <!-- Theme style -->
+        <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+        <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+
+        <!-- nice-validator-1.0.8 -->
+        <link rel="stylesheet" href="${request.contextPath}/static/plugins/niceValidator/jquery.validator.css">
+
+        <link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+
+        <script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+        <!-- Bootstrap 3.3.6 -->
+        <script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+        <!-- Select2 -->
+        <script src="${request.contextPath}/static/plugins/select2/js/select2.full.min.js"></script>
+        <!-- nice-validator-1.0.8 -->
+        <script src="${request.contextPath}/static/plugins/niceValidator/jquery.validator.min.js"></script>
+        <script src="${request.contextPath}/static/plugins/niceValidator/local/zh-CN.js"></script>
+
+        <script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+    </head>
+    <body>
+
+        <div style="margin-left: 0px; margin-top: 35px; margin-right: 30px;">
+
+            <form id="editForm">
+                <input type="hidden" id="id" name="id" value=${dict.id!}>
+                <div class="formDiv">
+                    <div class="widget-body">
+                        <table class="form">
+                            <tr>
+                                <th class="formTitle">父级<font face="宋体"></font></th>
+                                <td class="formValue">
+	                                <select class="form-control select2" name="parentId">
+										<option value="0">--顶级--</option>
+										@if (isNotEmpty(list)) {
+											@for (demo in list) {
+												@if (isNotEmpty(dict.parentId)) {
+													@if ((demo.id + "") == dict.parentId) {
+														<option value="${demo.id}" selected>${demo.label}</option>
+													@} else {
+														<option value="${demo.id}">${demo.label}</option>
+													@}
+												@} else {
+													<option value="${demo.id}">${demo.label}</option>
+												@}
+											@}
+										@}
+									</select>
+                                </td>
+                                <th class="formTitle">标签<font face="宋体">*</font></th>
+                                <td class="formValue">
+                                    <input type="text" id="label" name="label" value="${dict.label!}" maxlength="50" class="form-control" placeholder="请输入标签"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="formTitle">类型<font face="宋体">*</font></th>
+                                <td class="formValue">
+                                    <input  type="text" id="type" name="type" value="${dict.type!}" maxlength="50" class="form-control" placeholder="请输入类型"/>
+                                </td>
+                                <th class="formTitle">键值<font face="宋体">*</font></th>
+                                <td class="formValue">
+                                    <input type="text" id="value" name="value" value="${dict.value!}" maxlength="50" class="form-control" placeholder="请输入键值"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="formTitle">描述<font face="宋体">*</font></th>
+                                <td class="formValue">
+                                    <input  type="text" id="description" name="description" value="${dict.description!}" maxlength="50" class="form-control" placeholder="请输入描述"/>
+                                </td>
+                                <th class="formTitle">排序<font face="宋体">*</font></th>
+                                <td class="formValue">
+                                    <input type="text" id="sort" name="sort" value="${dict.sort!}" maxlength="50" class="form-control " placeholder="请输入排序"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="formTitle">备注</th>
+                                <td class="formValue" colspan="3">
+                                    <textarea name="remarks" htmlEscape="false" rows="3" maxlength="200" class="form-control " placeholder="请输入备注">${dict.remarks!}</textarea>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-button" id="wizard-actions">
+                        <a id="btn_close" class="btn btn-default btn-prev">取消</a>
+                        <a id="btn_save" class="btn btn-primary">保存</a>
+                    </div>
+
+
+                </div>
+            </form>
+        </div>
+
+    </body>
+</html>
+
+<script type="text/javascript">
+    $(function(){
+    	$(".select2").select2();
+        $("#editForm").validator({
+            fields : {
+                value : "键值:required;",
+                label : "标签:required;",
+                type : "类型:required;",
+                sort : "排序:required;digits;",
+                description : "描述:required;"
+            },
+            theme: "yellow_top",
+            valid: function(form){
+                var me = this;
+                // 提交表单之前，hold住表单，并且在以后每次hold住时执行回调
+                me.holdSubmit(true);
+
+                $.ajax({
+                    url: "${ctxPath!}/admin/dict/save",
+                    data: $("#editForm").serialize(),
+                    type: "POST",
+                    dataType: "json",
+                    success: function(result){
+                        // 提交表单成功后，释放hold，就可以再次提交
+                        me.holdSubmit(false);
+                        if (result.code == 0) {
+                            $.msgSuccess("字典保存成功。", function () {
+                                $.fn.modalClose();
+                                top.refreshTab();
+                            });
+                        } else {
+                            $.msgFail(result.message);
+                        }
+                    }
+                });
+            }
+        }).on("click", "#btn_save", function(e){
+            $(e.delegateTarget).trigger("validate");
+        });
+
+
+        $("#btn_close").click(function () {
+            $.fn.modalClose();
+        });
+
+    });
+</script>

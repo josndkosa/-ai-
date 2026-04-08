@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="" name="description" />
+<meta content="" name="author" />
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/bootstrap-select/css/bootstrap-select.min.css">
+<!-- Font Awesome -->
+<link href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css" rel="stylesheet" />
+<!-- Theme style -->
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<link href="${request.contextPath}/static/min/css/supershopui.common.min.css" rel="stylesheet" />
+<!--  notification -->
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-default.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-attached.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-growl.css">
+<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+<link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+
+<style>
+	html,body{
+		height:100%;
+        background-color: #f5f7fa;
+	}
+	/* 表格 */
+	.dataTables_scrollBody{
+		overflow: inherit !important;
+	}
+    .session-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+    .session-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .session-header {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+        padding: 15px 20px;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .session-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        background: rgba(255,255,255,0.2);
+    }
+    .session-body {
+        padding: 20px;
+    }
+    .session-item {
+        margin-bottom: 12px;
+        display: flex;
+    }
+    .session-label {
+        font-weight: 600;
+        color: #7f8c8d;
+        min-width: 100px;
+    }
+    .session-value {
+        flex: 1;
+    }
+    .session-stats {
+        display: flex;
+        background: #f9fafc;
+        border-radius: 8px;
+        margin-top: 15px;
+        overflow: hidden;
+    }
+    .stat-item {
+        flex: 1;
+        text-align: center;
+        padding: 12px 0;
+        border-right: 1px solid #eee;
+    }
+    .stat-item:last-child {
+        border-right: none;
+    }
+    .stat-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: #2980b9;
+    }
+    .stat-label {
+        font-size: 12px;
+        color: #95a5a6;
+        text-transform: uppercase;
+    }
+    .session-footer {
+        padding: 15px 20px;
+        background: #f9fafc;
+        border-top: 1px solid #eee;
+        text-align: right;
+    }
+    .view-mode-toggle {
+        margin-bottom: 20px;
+        text-align: right;
+    }
+    .toggle-btn {
+        border: 1px solid #ddd;
+        background: white;
+        padding: 6px 12px;
+        border-radius: 4px;
+        margin-left: 5px;
+        color: #7f8c8d;
+    }
+    .toggle-btn.active {
+        background: #3498db;
+        color: white;
+        border-color: #3498db;
+    }
+    .session-grid, .session-cards {
+        display: none;
+    }
+    .ability-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        background: #e8f5fe;
+        color: #3498db;
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+    .quick-view-panel {
+        position: fixed;
+        top: 0;
+        right: -450px;
+        width: 450px;
+        height: 100vh;
+        background: white;
+        z-index: 9999;
+        box-shadow: -5px 0 30px rgba(0,0,0,0.15);
+        transition: all 0.3s ease-in-out;
+        overflow-y: auto;
+    }
+    .quick-view-panel.active {
+        right: 0;
+    }
+    .quick-view-header {
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+        position: relative;
+    }
+    .quick-view-close {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        font-size: 20px;
+        color: #7f8c8d;
+        cursor: pointer;
+    }
+    .quick-view-body {
+        padding: 20px;
+    }
+    .quick-view-title {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #2c3e50;
+    }
+    .qa-list-item {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .qa-list-item:hover {
+        background: #f9fafc;
+    }
+    .qa-list-item-title {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .qa-list-item-score {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 15px;
+        font-size: 12px;
+        color: white;
+        margin-left: 10px;
+    }
+    .score-high {
+        background: #2ecc71;
+    }
+    .score-medium {
+        background: #f39c12;
+    }
+    .score-low {
+        background: #e74c3c;
+    }
+    .qa-list-item-time {
+        font-size: 12px;
+        color: #95a5a6;
+    }
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 9998;
+        display: none;
+    }
+    
+    /* AI评价样式 */
+    .ai-feedback-container {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    .feedback-section {
+        margin-bottom: 15px;
+    }
+    .feedback-section strong {
+        color: #2c3e50;
+        display: block;
+        margin-bottom: 5px;
+        font-size: 14px;
+    }
+    .feedback-content {
+        color: #34495e;
+        line-height: 1.5;
+        font-size: 14px;
+        text-align: justify;
+    }
+    .feedback-section ul {
+        padding-left: 20px;
+    }
+    .feedback-section li {
+        margin-bottom: 5px;
+    }
+    .quick-view-section {
+        margin-bottom: 20px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+    }
+    #quickViewLoading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 300px;
+    }
+    .session-summary {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .summary-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #2c3e50;
+    }
+    .summary-stats {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .summary-stat-item {
+        flex: 1;
+        min-width: 120px;
+        text-align: center;
+        padding: 15px 10px;
+    }
+    .summary-stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2980b9;
+    }
+    .summary-stat-label {
+        font-size: 12px;
+        color: #7f8c8d;
+        text-transform: uppercase;
+    }
+    .chart-panel {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    .chart-header {
+        padding: 15px 20px;
+        border-bottom: 1px solid #eee;
+    }
+    .chart-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0;
+        color: #2c3e50;
+    }
+    .chart-container {
+        height: 300px;
+        padding: 20px;
+    }
+    .chart-row {
+        display: flex;
+        margin: 0 -10px 20px;
+    }
+    .chart-col {
+        flex: 1;
+        padding: 0 10px;
+        min-width: 300px;
+    }
+</style>
+</head>
+
+<body>
+	<!-- Main content -->
+	<section class="content" style="background-color:#F3F7FA;">
+		<div class="content-title">
+			<div class="panel-url">
+				<span><a href="javascript:toDashboard()">首页</a><span class="separator">/</span></span>
+				<span>基础资料<span class="separator">/</span></span>
+				<span>面试数据管理</span>
+			</div>
+			<div class="panel-search-form">
+				<form id="searchForm" method="post" action="${ctxPath!}/tcms/interviewSession/list">
+					<input type="text" name="position" onkeydown="keyDown(event)" class="form-control" maxlength="20"
+						placeholder="请输入岗位">
+                    <select class="form-control" name="status">
+                        <option value="">全部状态</option>
+                        <option value="进行中">进行中</option>
+                        <option value="已完成">已完成</option>
+                    </select>
+					<a id="btnSearch" class="btn btn-primary btn-sm lr-search">查 询</a>
+                </form>
+			</div>
+		</div>
+
+        <!-- 数据统计摘要部分 -->
+        <div class="session-summary">
+            <div class="summary-title">数据摘要</div>
+            <div class="summary-stats">
+                <div class="summary-stat-item">
+                    <div class="summary-stat-value" id="totalSessions">0</div>
+                    <div class="summary-stat-label">总面试数</div>
+                </div>
+                <div class="summary-stat-item">
+                    <div class="summary-stat-value" id="completedSessions">0</div>
+                    <div class="summary-stat-label">已完成</div>
+                </div>
+                <div class="summary-stat-item">
+                    <div class="summary-stat-value" id="inProgressSessions">0</div>
+                    <div class="summary-stat-label">进行中</div>
+                </div>
+                <div class="summary-stat-item">
+                    <div class="summary-stat-value" id="avgScore">0</div>
+                    <div class="summary-stat-label">平均得分</div>
+                </div>
+                <div class="summary-stat-item">
+                    <div class="summary-stat-value" id="highestScore">0</div>
+                    <div class="summary-stat-label">最高得分</div>
+                </div>
+                <div class="summary-stat-item">
+                    <div class="summary-stat-value" id="totalScoreDisplay">0.0</div>
+                    <div class="summary-stat-label">总评分</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 图表分析区域 -->
+        <div class="chart-row">
+            <div class="chart-col">
+                <div class="chart-panel">
+                    <div class="chart-header">
+                        <h3 class="chart-title">面试趋势分析</h3>
+                    </div>
+                    <div class="chart-container" id="trendChart"></div>
+                </div>
+            </div>
+            <div class="chart-col">
+                <div class="chart-panel">
+                    <div class="chart-header">
+                        <h3 class="chart-title">能力分布分析</h3>
+                    </div>
+                    <div class="chart-container" id="abilityDistributionChart"></div>
+                </div>
+            </div>
+        </div>
+
+		<div class="center-Panel">
+			<div class="panel-btn-div">
+				<a class="btn btn-primary self-btn-insert btn-sm self-full-add" onclick="javascript:add();">+ 新增</a>
+                <div class="view-mode-toggle">
+                    <button class="toggle-btn" data-mode="table" id="tableViewBtn"><i class="fa fa-table"></i> 表格视图</button>
+                    <button class="toggle-btn" data-mode="card" id="cardViewBtn"><i class="fa fa-th-large"></i> 卡片视图</button>
+                </div>
+			</div>
+			
+            <!-- 表格视图 -->
+			<div class="self-grid-panel session-grid" id="tableView">
+				<table id="sessionTable" class="table-striped table-condensed table-hover table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>用户ID</th>
+                            <th>岗位</th>
+                            <th>场景</th>
+                            <th>开始时间</th>
+                            <th>结束时间</th>
+                            <th>状态</th>
+                            <th>总评分</th>
+                            <th>AI能力分</th>
+                            <th>AI评价</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 卡片视图 -->
+            <div class="session-cards" id="cardView">
+                <div class="row" id="sessionCards">
+                    <!-- 卡片将在这里通过JS动态生成 -->
+                </div>
+            </div>
+		</div>
+	</section>
+
+    <!-- 快速查看面板 -->
+    <div class="quick-view-panel" id="quickViewPanel">
+        <div class="quick-view-header">
+            <h4 id="quickViewSessionTitle">面试详情</h4>
+            <div class="quick-view-close" onclick="closeQuickView()"><i class="fa fa-times"></i></div>
+        </div>
+        <div class="quick-view-body">
+            <div id="quickViewLoading">
+                <div class="loading-spinner"></div>
+            </div>
+            <div id="quickViewContent" style="display:none;">
+                <div class="quick-view-title">问答记录</div>
+                <div id="qaListContainer">
+                    <!-- 问答列表将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay" onclick="closeQuickView()"></div>
+</body>
+</html>
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+<script src="${request.contextPath}/static/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+
+<!-- DataTables -->
+<script src="${request.contextPath}/static/plugins/datatables/jquery.dataTables.js"></script>
+<script src="${request.contextPath}/static/plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/js/bootstrap-contextmenu.js"></script>
+
+<!-- ECharts -->
+<script src="${request.contextPath}/static/plugins/echarts/echarts.min.js"></script>
+
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+
+<!-- notification -->
+<script src="${request.contextPath}/static/plugins/notification/classie.js"></script>
+<script src="${request.contextPath}/static/plugins/notification/modernizr.custom.js"></script>
+<script src="${request.contextPath}/static/plugins/notification/notificationFx.js"></script>
+<script src="${request.contextPath}/static/plugins/kindeditor-4.1.10/kindeditor-script.js"></script>
+
+<script type="text/javascript">
+	var sessionTable;
+    var sessionData = [];
+    var activeViewMode = 'table'; // 默认视图模式
+
+    // 通用JSON安全解析工具函数
+    function safeParseJSON(jsonString, defaultValue) {
+        if (!jsonString) return defaultValue || {};
+        try {
+            return JSON.parse(jsonString);
+        } catch (e) {
+            console.error('JSON解析错误:', e, jsonString);
+            return defaultValue || {};
+        }
+    }
+    
+    // 安全获取JSON对象中的嵌套属性
+    function safeGetNestedValue(obj, path, defaultValue) {
+        if (!obj) return defaultValue;
+        
+        const keys = path.split('.');
+        let result = obj;
+        
+        for (let i = 0; i < keys.length; i++) {
+            if (result === null || result === undefined || typeof result !== 'object') {
+                return defaultValue;
+            }
+            result = result[keys[i]];
+        }
+        
+        return (result === null || result === undefined) ? defaultValue : result;
+    }
+    
+    // 格式化分数显示
+    function formatScore(score, defaultValue) {
+        if (score === null || score === undefined || isNaN(parseFloat(score))) {
+            return defaultValue || '-';
+        }
+        return parseFloat(score).toFixed(1) + '分';
+    }
+    
+    // 格式化AI评价内容
+    function formatAIFeedback(feedback) {
+        if (!feedback) return '-';
+        
+        try {
+            var parsed = safeParseJSON(feedback);
+            
+            // 创建一个格式化的HTML结构
+            var html = '<div class="ai-feedback-container">';
+            
+            // 添加优点
+            if (parsed.advantages) {
+                html += '<div class="feedback-section"><strong>优点：</strong>' + 
+                       '<div class="feedback-content">' + parsed.advantages + '</div></div>';
+            }
+            
+            // 添加不足
+            if (parsed.disadvantages) {
+                html += '<div class="feedback-section"><strong>不足：</strong>' + 
+                       '<div class="feedback-content">' + parsed.disadvantages + '</div></div>';
+            }
+            
+            // 添加建议
+            if (parsed.advice) {
+                html += '<div class="feedback-section"><strong>建议：</strong>' + 
+                       '<div class="feedback-content">' + parsed.advice + '</div></div>';
+            }
+            
+            // 添加推荐资源
+            if (parsed.recommendations && parsed.recommendations.length > 0) {
+                html += '<div class="feedback-section"><strong>推荐资源：</strong><ul>';
+                parsed.recommendations.forEach(function(rec) {
+                    html += '<li><a href="' + rec.url + '" target="_blank">' + rec.title + '</a></li>';
+                });
+                html += '</ul></div>';
+            }
+            
+            html += '</div>';
+            
+            return html;
+        } catch (e) {
+            // 如果解析失败，直接返回原文本
+            return feedback;
+        }
+    }
+
+	$(function() {
+		// 初始化高度
+		initIframeHeight();
+        
+        // 初始化视图模式按钮
+        $('#tableViewBtn').addClass('active');
+        $('#tableView').show();
+        
+        // 视图模式切换
+        $('.toggle-btn').click(function() {
+            var mode = $(this).data('mode');
+            setViewMode(mode);
+        });
+
+        // 响应式布局函数
+        function handleResponsiveLayout() {
+            if (window.innerWidth <= 992) {
+                $('.chart-row').css('flex-direction', 'column');
+                $('.chart-col').css('width', '100%');
+            } else {
+                $('.chart-row').css('flex-direction', 'row');
+                $('.chart-col').css('width', '');
+            }
+        }
+        
+        // 初始调用
+        handleResponsiveLayout();
+        
+        // 窗口大小变化时调用
+        $(window).resize(handleResponsiveLayout);
+
+		// 初始化表格
+		sessionTable = $('#sessionTable').DataTable({
+			"dom" : 'tip',
+			"processing" : true,
+			"searching" : false,
+			"serverSide" : true, // 启用服务器端分页
+			"bInfo" : false,
+			"ordering" : false,
+			"language" : {
+				"url" : "${request.contextPath}/static/plugins/datatables/language.json"
+			},
+			"ajax" : {
+				"url" : "${ctxPath!}/tcms/interviewSession/list",
+				"type" : "post",
+                "dataSrc": function(json) {
+                    sessionData = json.data;
+                    renderCardView(sessionData);
+                    updateStatistics(sessionData);
+                    return json.data;
+                }
+			},
+			"columns" : [{
+				"data" : "id",
+				"orderable" : false,
+				"visible" : false
+			}, {
+				"data" : "userId",
+				width: "8%"
+			}, {
+				"data" : "position",
+				width: "12%"
+			}, {
+				"data" : "scenario",
+				width: "12%"
+			}, {
+				"data" : "startTime",
+				width: "10%"
+			}, {
+				"data" : "endTime",
+				width: "10%"
+			}, {
+				"data" : "status",
+				width: "8%",
+                "render": function(data) {
+                    var statusClass = data === '已完成' ? 'success' : 'warning';
+                    return '<span class="label label-' + statusClass + '">' + data + '</span>';
+                }
+			}, {
+                "data" : "aiAbilityScores",
+                width: "8%",
+                render: function (data, type, row, meta) {
+                    if(data) {
+                        var parsed = safeParseJSON(data);
+                        var totalScore = safeGetNestedValue(parsed, 'totalScore', null);
+                        if (totalScore !== null) {
+                            return '<span class="label label-primary">' + formatScore(totalScore) + '</span>';
+                        }
+                    }
+                    return '-';
+                }
+            }, {
+				"data" : "aiAbilityScores",
+				width: "10%",
+				render: function (data, type, row, meta) {
+                    var abilityStr = '';
+                    if(data) {
+                        var parsed = safeParseJSON(data);
+                        var abilities = safeGetNestedValue(parsed, 'abilities', {});
+                        
+                        var arr = [];
+                        for(var k in abilities) {
+                            arr.push('<span class="ability-badge">' + k + ': ' + formatScore(abilities[k]) + '</span>');
+                        }
+                        abilityStr = arr.join('');
+                    }
+                    return abilityStr;
+				}
+			}, {
+				"data" : "aiFeedback",
+				width: "10%",
+                "render": function(data) {
+                    // 在表格中只显示简短预览
+                    if (data) {
+                        var parsed = safeParseJSON(data);
+                        if (parsed.advantages) {
+                            // 截取前30个字符作为预览
+                            return parsed.advantages.substring(0, 30) + '...';
+                        }
+                        return data.substring(0, 30) + '...';
+                    }
+                    return '-';
+                }
+			}, {
+				"data" : null,
+				width: "10%",
+				render: function(data, type, row, meta) {
+					var id = data.id;
+					return '<div class="btn-group">' +
+                           '<button class="btn btn-info btn-sm" onclick="quickView(' + id + ')"><i class="fa fa-eye"></i> 快速查看</button>' +
+                           '<button class="btn btn-default btn-sm" onclick="showDetail(' + id + ')"><i class="fa fa-file-text-o"></i> 完整报告</button>' +
+                           '</div>';
+				}
+			}],
+			"fnFooterCallback" : function(nFoot, data) {
+				modalPageFooter(data);
+			}
+		});
+
+		// 自定义表格的宽度
+		$('#sessionTable tbody').on('click', 'tr', function() {
+			if ($(this).hasClass('selected')) {
+				$(this).removeClass('selected');
+			} else {
+				sessionTable.$('tr.selected').removeClass('selected');
+				$(this).addClass('selected');
+			}
+		});
+	});
+
+    // 渲染卡片视图
+    function renderCardView(data) {
+        var html = '';
+        if(data && data.length > 0) {
+            data.forEach(function(session) {
+                var statusClass = session.status === '已完成' ? 'success' : 'warning';
+                var statusBg = session.status === '已完成' ? '#2ecc71' : '#f39c12';
+                
+                // 处理能力分数
+                var abilityBadges = '';
+                var totalScoreHtml = '';
+                if(session.aiAbilityScores) {
+                    var parsed = safeParseJSON(session.aiAbilityScores);
+                    var abilities = safeGetNestedValue(parsed, 'abilities', {});
+                    var totalScore = safeGetNestedValue(parsed, 'totalScore', null);
+                    
+                    // 添加总分显示
+                    if (totalScore !== null) {
+                        totalScoreHtml = '<div class="session-item"><div class="session-label">总评分：</div><div class="session-value"><span class="ability-badge" style="background:#2980b9;color:white;">' + formatScore(totalScore) + '</span></div></div>';
+                    }
+                    
+                    for(var k in abilities) {
+                        abilityBadges += '<span class="ability-badge">' + k + ': ' + formatScore(abilities[k]) + '</span>';
+                    }
+                }
+
+                html += '<div class="col-md-6">' +
+                        '<div class="session-card">' +
+                        '<div class="session-header">' +
+                        '<div>' + session.position + '</div>' +
+                        '<div><span class="session-badge" style="background:' + statusBg + '">' + session.status + '</span></div>' +
+                        '</div>' +
+                        '<div class="session-body">' +
+                        '<div class="session-item"><div class="session-label">场景：</div><div class="session-value">' + session.scenario + '</div></div>' +
+                        '<div class="session-item"><div class="session-label">开始时间：</div><div class="session-value">' + session.startTime + '</div></div>' +
+                        '<div class="session-item"><div class="session-label">结束时间：</div><div class="session-value">' + (session.endTime || '-') + '</div></div>' +
+                        totalScoreHtml +
+                        '<div class="session-item"><div class="session-label">AI能力分：</div><div class="session-value">' + abilityBadges + '</div></div>' +
+                        '<div class="session-item"><div class="session-label">AI评价：</div><div class="session-value">' + 
+                        (session.aiFeedback ? '点击"快速查看"按钮查看详细评价' : '-') + '</div></div>' +
+                        '</div>' +
+                        '<div class="session-footer">' +
+                        '<button class="btn btn-info btn-sm" onclick="quickView(' + session.id + ')"><i class="fa fa-eye"></i> 快速查看</button> ' +
+                        '<button class="btn btn-default btn-sm" onclick="showDetail(' + session.id + ')"><i class="fa fa-file-text-o"></i> 完整报告</button>' +
+                        '</div>' +
+                        '</div>' +
+                        '</div>';
+            });
+        } else {
+            html = '<div class="col-md-12 text-center">暂无面试记录</div>';
+        }
+        $('#sessionCards').html(html);
+    }
+
+    // 设置视图模式
+    function setViewMode(mode) {
+        activeViewMode = mode;
+        $('.toggle-btn').removeClass('active');
+        $('.session-grid, .session-cards').hide();
+        
+        if(mode === 'table') {
+            $('#tableViewBtn').addClass('active');
+            $('#tableView').show();
+        } else {
+            $('#cardViewBtn').addClass('active');
+            $('#cardView').show();
+        }
+    }
+
+    // 更新统计数据
+    function updateStatistics(data) {
+        var totalSessions = data.length;
+        var completed = 0;
+        var inProgress = 0;
+        var totalScore = 0;
+        var highestScore = 0;
+        var scoreCount = 0;
+        
+        data.forEach(function(session) {
+            if(session.status === '已完成') {
+                completed++;
+            } else {
+                inProgress++;
+            }
+            
+            // 提取总分
+            if(session.aiAbilityScores) {
+                var parsed = safeParseJSON(session.aiAbilityScores);
+                var total = safeGetNestedValue(parsed, 'totalScore', null);
+                
+                if (total !== null) {
+                    var score = parseFloat(total);
+                    if (!isNaN(score)) {
+                        totalScore += score;
+                        highestScore = Math.max(highestScore, score);
+                        scoreCount++;
+                    }
+                }
+            }
+        });
+        
+        $('#totalSessions').text(totalSessions);
+        $('#completedSessions').text(completed);
+        $('#inProgressSessions').text(inProgress);
+        $('#avgScore').text(scoreCount > 0 ? (totalScore / scoreCount).toFixed(1) : '0.0');
+        $('#highestScore').text(highestScore.toFixed(1));
+        
+        // 显示最新一条记录的总评分
+        if (data && data.length > 0) {
+            // 按开始时间降序排序
+            var sortedData = data.slice().sort(function(a, b) {
+                return new Date(b.startTime) - new Date(a.startTime);
+            });
+            
+            // 获取最新的记录
+            var latestSession = sortedData[0];
+            if (latestSession && latestSession.aiAbilityScores) {
+                var parsed = safeParseJSON(latestSession.aiAbilityScores);
+                var totalScore = safeGetNestedValue(parsed, 'totalScore', null);
+                if (totalScore !== null) {
+                    $('#totalScoreDisplay').text(formatScore(totalScore, '0.0'));
+                }
+            }
+        }
+        
+        // 渲染图表
+        renderTrendChart(data);
+        renderAbilityDistributionChart(data);
+    }
+    
+    // 渲染面试趋势图表
+    function renderTrendChart(data) {
+        if (!data || data.length === 0) return;
+        
+        var chartDom = document.getElementById('trendChart');
+        var myChart = echarts.init(chartDom);
+        
+        // 按日期排序
+        data.sort(function(a, b) {
+            return new Date(a.startTime) - new Date(b.startTime);
+        });
+        
+        var dates = [];
+        var scores = [];
+        
+        // 提取日期和分数
+        data.forEach(function(session) {
+            if (session.startTime) {
+                var date = session.startTime.split(' ')[0]; // 只取日期部分
+                dates.push(date);
+                
+                // 从能力分数中提取平均分
+                var avgScore = 0;
+                if (session.aiAbilityScores) {
+                    try {
+                        var parsed = JSON.parse(session.aiAbilityScores);
+                        if (parsed.abilities) {
+                            var total = 0;
+                            var count = 0;
+                            for (var key in parsed.abilities) {
+                                total += parseFloat(parsed.abilities[key]);
+                                count++;
+                            }
+                            avgScore = count > 0 ? (total / count) : 0;
+                        }
+                    } catch(e) {}
+                }
+                scores.push(avgScore);
+            }
+        });
+        
+        var option = {
+            tooltip: {
+                trigger: 'axis',
+                formatter: function(params) {
+                    var date = params[0].axisValue;
+                    var score = params[0].data;
+                    return date + '<br/>平均分: ' + score.toFixed(1);
+                }
+            },
+            xAxis: {
+                type: 'category',
+                data: dates,
+                axisLabel: {
+                    rotate: 45,
+                    interval: 0
+                },
+                name: '日期'
+            },
+            yAxis: {
+                type: 'value',
+                name: '分数',
+                max: 100,
+                min: 0,
+                axisLabel: {
+                    formatter: '{value}分'
+                }
+            },
+            series: [{
+                data: scores,
+                type: 'line',
+                smooth: true,
+                lineStyle: {
+                    width: 3,
+                    color: '#3498db'
+                },
+                symbol: 'circle',
+                symbolSize: 8,
+                itemStyle: {
+                    color: '#3498db'
+                },
+                areaStyle: {
+                    color: {
+                        type: 'linear',
+                        x: 0,
+                        y: 0,
+                        x2: 0,
+                        y2: 1,
+                        colorStops: [{
+                            offset: 0, color: 'rgba(52, 152, 219, 0.5)'
+                        }, {
+                            offset: 1, color: 'rgba(52, 152, 219, 0.1)'
+                        }]
+                    }
+                }
+            }]
+        };
+        
+        myChart.setOption(option);
+        
+        // 窗口大小变化时自动调整图表大小
+        window.addEventListener('resize', function() {
+            myChart.resize();
+        });
+    }
+    
+    // 渲染能力分布图表
+    function renderAbilityDistributionChart(data) {
+        if (!data || data.length === 0) return;
+        
+        var chartDom = document.getElementById('abilityDistributionChart');
+        var myChart = echarts.init(chartDom);
+        
+        // 收集所有能力指标
+        var allAbilities = {};
+        
+        data.forEach(function(session) {
+            if (session.aiAbilityScores) {
+                var parsed = safeParseJSON(session.aiAbilityScores);
+                var abilities = safeGetNestedValue(parsed, 'abilities', {});
+                
+                for (var key in abilities) {
+                    if (!allAbilities[key]) {
+                        allAbilities[key] = [];
+                    }
+                    var score = parseFloat(abilities[key]);
+                    if (!isNaN(score)) {
+                        allAbilities[key].push(score);
+                    }
+                }
+            }
+        });
+        
+        // 计算每个能力的平均分
+        var categories = [];
+        var averages = [];
+        
+        for (var key in allAbilities) {
+            categories.push(key);
+            var scores = allAbilities[key];
+            var avg = scores.reduce(function(a, b) { return a + b; }, 0) / scores.length;
+            averages.push(avg);
+        }
+        
+        var option = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'shadow'
+                },
+                formatter: function(params) {
+                    return params[0].name + ': ' + params[0].value.toFixed(1) + '分';
+                }
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'value',
+                max: 100,
+                name: '平均分',
+                axisLabel: {
+                    formatter: '{value}分'
+                }
+            },
+            yAxis: {
+                type: 'category',
+                data: categories,
+                axisLabel: {
+                    interval: 0
+                }
+            },
+            series: [{
+                name: '平均分',
+                type: 'bar',
+                data: averages,
+                itemStyle: {
+                    color: function(params) {
+                        var colorList = ['#3498db', '#2ecc71', '#9b59b6', '#f39c12', '#e74c3c', '#1abc9c'];
+                        return colorList[params.dataIndex % colorList.length];
+                    }
+                },
+                label: {
+                    show: true,
+                    position: 'right',
+                    formatter: function(params) {
+                    return params.value.toFixed(1) + '分';
+                }
+                }
+            }]
+        };
+        
+        myChart.setOption(option);
+        
+        // 窗口大小变化时自动调整图表大小
+        window.addEventListener('resize', function() {
+            myChart.resize();
+        });
+    }
+
+    // 跳转到详情页
+    function showDetail(id) {
+        window.location.href = '${request.contextPath}/tcms/interviewSession/detail?session_id=' + id;
+    }
+
+    // 快速查看
+    function quickView(sessionId) {
+        $('#quickViewLoading').show();
+        $('#quickViewContent').hide();
+        $('#overlay').show();
+        $('#quickViewPanel').addClass('active');
+        
+        // 清除之前的内容
+        $('#qaListContainer').empty();
+        $('.quick-view-section').remove();
+        
+        // 存储当前查看的会话ID
+        window.currentSessionId = sessionId;
+        
+        // 查找当前会话
+        var session = sessionData.find(function(s) { return s.id == sessionId; });
+        if(session) {
+            $('#quickViewSessionTitle').text(session.position + ' (' + session.status + ')');
+            
+            // 添加AI评价内容
+            if (session.aiFeedback) {
+                var formattedFeedback = formatAIFeedback(session.aiFeedback);
+                $('#quickViewContent').prepend('<div class="quick-view-section"><div class="quick-view-title">AI评价</div><div id="aiFeedbackContent">' + formattedFeedback + '</div></div>');
+            }
+        }
+        
+        // 加载问答数据
+        $.get('${request.contextPath}/tcms/interviewSession/qaList?session_id=' + sessionId, function(res) {
+            if (res.data && res.data.length > 0) {
+                renderQuickViewQAList(res.data);
+            } else {
+                $('#qaListContainer').html('<div class="text-center">暂无问答记录</div>');
+            }
+            $('#quickViewLoading').hide();
+            $('#quickViewContent').show();
+        }).fail(function(xhr, status, error) {
+            console.error('加载问答数据失败:', error);
+            $('#qaListContainer').html('<div class="text-center text-danger">数据加载失败: ' + error + '</div>');
+            $('#quickViewLoading').hide();
+            $('#quickViewContent').show();
+        });
+    }
+
+    // 渲染快速查看问答列表
+    function renderQuickViewQAList(data) {
+        var html = '';
+        data.forEach(function(qa) {
+            var evalObj = safeParseJSON(qa.evaluationJson);
+            var totalScore = safeGetNestedValue(evalObj, 'scores.total', '-');
+            
+            var scoreClass = '';
+            var scoreDisplay = totalScore;
+            
+            if(totalScore !== '-') {
+                scoreDisplay = formatScore(totalScore, '-');
+                var scoreValue = parseFloat(totalScore);
+                scoreClass = scoreValue >= 80 ? 'score-high' : (scoreValue >= 60 ? 'score-medium' : 'score-low');
+            }
+            
+            html += '<div class="qa-list-item" onclick="openQAReport(' + qa.id + ')">' +
+                    '<div class="qa-list-item-title">' + qa.question + 
+                    '<span class="qa-list-item-score ' + scoreClass + '">' + scoreDisplay + '</span></div>' +
+                    '<div class="qa-list-item-time">' + qa.createdAt + '</div>' +
+                    '</div>';
+        });
+        $('#qaListContainer').html(html);
+    }
+
+    // 关闭快速查看
+    function closeQuickView() {
+        $('#quickViewPanel').removeClass('active');
+        $('#overlay').hide();
+    }
+
+    // 打开问答报告
+    function openQAReport(answerId) {
+        // 使用存储的当前会话ID而不是从URL获取
+        var session_id = window.currentSessionId;
+        if (!session_id) {
+            alert('无法获取会话ID，请重试');
+            return;
+        }
+        window.location.href = '${request.contextPath}/tcms/interviewSession/qaDetail?session_id=' + session_id + '&answer_id=' + answerId;
+    }
+
+    // 获取字典标签
+    function getDictLabel(value, type, defaultValue) {
+        // 如果值为空，返回默认值或空字符串
+        if (!value) {
+            return defaultValue || '';
+        }
+        
+        // 尝试从字典缓存中获取标签
+        var dictCache = window.dictCache || {};
+        if (!dictCache[type]) {
+            // 如果缓存中没有该类型的字典，则异步加载
+            $.ajax({
+                url: "${ctxPath!}/admin/dict/typeList",
+                type: "GET",
+                async: false, // 同步请求，确保数据加载完成
+                data: { type: type },
+                success: function(data) {
+                    dictCache[type] = data || [];
+                    window.dictCache = dictCache;
+                }
+            });
+        }
+        
+        // 从缓存中查找匹配的标签
+        var dictList = dictCache[type] || [];
+        for (var i = 0; i < dictList.length; i++) {
+            if (dictList[i].value === value) {
+                return dictList[i].label;
+            }
+        }
+        
+        // 如果找不到匹配的标签，返回默认值或原始值
+        return defaultValue || value;
+    }
+
+    // 初始化字典缓存
+    $(function() {
+        // 预加载常用字典
+        window.dictCache = {};
+        var dictTypes = ['interview_position', 'interview_scenario', 'interview_status'];
+        
+        dictTypes.forEach(function(type) {
+            $.ajax({
+                url: "${ctxPath!}/admin/dict/typeList",
+                type: "GET",
+                data: { type: type },
+                success: function(data) {
+                    window.dictCache[type] = data || [];
+                }
+            });
+        });
+        
+        // 修改表格渲染逻辑，使用字典标签
+        var originalColumns = sessionTable.settings().init().columns;
+        
+        // 修改岗位列的渲染方法
+        originalColumns[2].render = function(data, type, row) {
+            return getDictLabel(data, 'interview_position', data);
+        };
+        
+        // 修改场景列的渲染方法
+        originalColumns[3].render = function(data, type, row) {
+            return getDictLabel(data, 'interview_scenario', data);
+        };
+        
+        // 修改状态列的渲染方法
+        originalColumns[6].render = function(data, type, row) {
+            var label = getDictLabel(data, 'interview_status', data);
+            var statusClass = data === '已完成' || label === '已完成' ? 'success' : 'warning';
+            return '<span class="label label-' + statusClass + '">' + label + '</span>';
+        };
+        
+        // 重新加载表格数据
+        sessionTable.ajax.reload();
+    });
+</script>

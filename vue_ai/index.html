@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vite App</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r121/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.stars.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-docx-js/dist/html-docx.js"></script>
+    
+    <!-- URL拦截器 - 确保硬编码的localhost请求可以正确路由 -->
+    <script>
+      // 拦截XMLHttpRequest
+      (function() {
+        const originalOpen = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function(method, url, async, user, password) {
+          // 替换localhost:8080为空（使用相对路径）
+          if (url && typeof url === 'string' && url.indexOf('http://localhost:8080') === 0) {
+            const newUrl = url.replace('http://localhost:8080', '');
+            console.log('拦截到XHR请求，从:', url, '重定向到:', newUrl);
+            arguments[1] = newUrl;
+          }
+          return originalOpen.apply(this, arguments);
+        };
+        
+        // 拦截fetch
+        const originalFetch = window.fetch;
+        window.fetch = function(input, init) {
+          if (typeof input === 'string' && input.indexOf('http://localhost:8080') === 0) {
+            input = input.replace('http://localhost:8080', '');
+            console.log('拦截到fetch请求，重定向到:', input);
+          }
+          return originalFetch.call(this, input, init);
+        };
+        
+        console.log('URL拦截器已启用 - 所有localhost:8080请求将被转换为相对路径');
+      })();
+    </script>
+  </head>
+  <body class="ai-theme">
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+<!--    <div id="root"></div>-->
+
+<!--    <script type="module" src="/src/main.tsx"></script>-->
+    
+    <!-- 备案信息 -->
+    <div class="beian-info" style="text-align: center; padding: 8px 0; width: 100%; background-color: rgba(19, 30, 44, 0.8); color: #e6faff; position: fixed; bottom: 0; left: 0; z-index: 999;">
+      <p style="margin: 0; font-size: 12px;">
+        © 2025 我的智能模拟分享
+        <a href="https://beian.miit.gov.cn" target="_blank" style="color: #00ffe7; text-decoration: none; margin-left: 10px;">蜀ICP备2025125173号-2</a>
+        <a href="http://www.beian.gov.cn/portal/registerSystemInfo" target="_blank" style="color: #00ffe7; text-decoration: none; margin-left: 10px;">
+          <img src="//www.beian.gov.cn/img/ghs.png" style="display: inline-block; height: 12px; margin-right: 5px; vertical-align: middle;">
+          苏公网安备32082602000260号
+        </a>
+      </p>
+    </div>
+  </body>
+</html>
+

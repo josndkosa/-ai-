@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>四川西南航空职业院校出行管理系统</title>
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+	<meta http-equiv="X-UA-Compatible" content="IE=7,IE=8,IE=9,IE=10" />
+    <!-- Bootstrap 3.3.6 -->
+    <link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css" rel="stylesheet" />
+    <!-- Theme style -->
+    <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+    <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+    <link href="${request.contextPath}/static/min/css/supershopui.common.min.css" rel="stylesheet" />
+    
+	<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+    <!-- layui css -->
+    <link rel="stylesheet" href="${request.contextPath}/static/plugins/layer/skin/default/layer.css">
+    <!-- 滚动条 -->	
+	<link rel="stylesheet" href="${request.contextPath}/static/plugins/scroll-bar/style.min.css" />
+	
+    <style type="text/css">
+        html {
+            overflow: hidden;
+        }
+        /* 样式修改 */
+        #content-wrapper{
+        		border-left:0px;
+        } 
+        .skin-blue .main-header .navbar{
+        		background-color:#fff;
+        		border-left: 2px solid #F2F6F9;
+        		border-bottom: 1px solid #F3F7FA;
+        		min-height: 60px;
+        }
+        .skin-blue .main-header .navbar .sidebar-toggle{
+        		color: #C4C9CC;
+        }
+        .skin-blue .main-header .navbar .sidebar-toggle:hover{
+        		background-color:inherit;
+        		color: #168af7;
+        }
+        .skin-blue .main-header .logo{
+        		background-color:#002140;
+        		color:#333;
+        		height: 60px;
+        		line-height: 60px;
+        }
+        .skin-blue .main-header .logo:hover{
+        		background-color:#002140;	
+        }
+        .skin-blue .main-sidebar{
+        		background-color:#001529;
+        		padding-top: 70px;
+        }
+        .skin-blue .sidebar a {
+		    color: hsla(0,0%,100%,.65);
+		}
+		.skin-blue .treeview-menu>li>a {
+			color: hsla(0,0%,100%,.65);
+		}
+		.sidebar-menu li > a > .pull-right-container{
+			top:40%;
+		}
+		.fa.pull-right{
+			font-size: 2rem;
+		}
+		.skin-blue .sidebar-menu>li:hover>a, .skin-blue .sidebar-menu>li.active>a{
+		    color: #fff;
+    			background: #001529;
+    			border-left-color: #001529;
+		}
+		.skin-blue .sidebar-menu>li>.treeview-menu{
+			background:#000c17;
+			margin:0px;
+		}
+		.skin-blue .treeview-menu>li.active>a{
+			color:#fff !important;
+			background-color: #1890ff;
+		} 
+		.skin-blue .treeview-menu>li>a:hover{
+			color:#fff;
+		}
+		.sidebar-menu .treeview-menu > li > a{
+			padding: 10px 5px 10px 25px;
+		}
+		.navbar-nav > .user-menu .user-image{
+			margin-right:-2px;
+		}
+		 .skin-blue .main-header .navbar .nav>li>a:focus, .skin-blue .main-header .navbar .nav .open>a,
+		 .skin-blue .main-header .navbar .nav>li>a:hover,.skin-blue .main-header .navbar .nav .open>a:focus{
+			background: inherit;
+		}
+		.self-menu-item{
+			height: 35px;
+		    line-height: 35px;
+		    display: inline-block;
+		    vertical-align: middle;
+		    border-radius: 50%;
+		    width: 35px;
+		    text-align: center;
+		    margin-right: 10px;
+		    cursor: pointer;
+		}
+		.menu-color-exit{
+			background-color: #ffecb2;
+			color:#fdbc00;
+		}
+		.menu-color-exit:hover{
+			background-color: #fdbc00;
+			color:#ffecb2;
+		}
+		.menu-color-update{
+			background-color: #e8f5fe;
+			color:#168af7;
+		}
+		.menu-color-update:hover{
+			background-color: #168af7;
+			color:#e8f5fe;
+		}
+		.jrDiv{
+			position: absolute;
+			right:0;
+			top:0;
+			width:250px;
+			height:100%;
+			z-index:999999;
+			background: #fff;
+		}
+		/*弹出框样式*/
+		.layui-layer{
+			overflow: hidden;
+			border-radius: 6px !important;
+		}
+		.dropdown-menu li a {
+			padding-top: 6px;
+			height: 30px;
+		}
+		.user-button {
+			cursor: pointer;
+		    height: 60px;
+		    width: 160px;
+		    text-align: center;
+		}
+		.user-button:hover {
+		    background-color: #e6f7ff;
+		}
+    </style>
+
+    <!-- 自定义CSS -->
+    <link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="${request.contextPath}/static/plugins/ace/js/html5shiv.js"></script>
+    <script src="${request.contextPath}/static/plugins/ace/js/respond.js"></script>
+    <![endif]-->
+
+</head>
+
+<body class="hold-transition skin-blue sidebar-mini fixed">
+    <div class="wrapper">
+        <!-- Main Header -->
+        <header class="main-header">
+            <!-- Logo -->
+            <a href="${ctxPath!}" class="logo">
+                <!-- mini logo for sidebar mini 50x50 pixels -->
+                <span class="logo-mini"></span>
+                <!-- logo for regular state and mobile devices -->
+                <span class="logo-lg" style="height: 100%;width: 100%;background-size:contain;background-repeat: no-repeat;background-position: 50%;color:#fff;font-weight: bold;font-family: fantasy;font-size: 18px;">
+                
+                </span>
+            </a>
+
+            <!-- Header Navbar -->
+            <nav class="navbar navbar-static-top" role="navigation">
+                <!-- Sidebar toggle button
+                <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+                    <span class="sr-only">切换导航</span>
+                </a>-->
+               
+                <!-- Navbar Right Menu -->
+                <div class="navbar-custom-menu">
+                    <ul class="nav navbar-nav">
+                    		<li class="user user-menu" style="height:60px;line-height: 60px;">
+                    			<!-- <div class="self-menu-item menu-color-update">                    				
+                                	<span class="iconfont icon-jjshmima "></span>
+                            </div> -->
+	                            <div class="user-button" id="quit" >
+	                            	<span style="position: relative;top:2px;"><i class="iconfont icon-yonghu1"></i></span>                    				
+                                	<span> 欢迎您，${user.name}</span>
+	                            </div>
+                            	<ul class="dropdown-menu" style="width: 120px;top:100%;">
+									<li><a href="javascript:changePwd()"><i class="fa fa-wrench" ></i>修改密码</a></li>
+									<li class="divider"></li>
+									<li><a href="javascript:exit()"><i class="fa fa-sign-out"></i>退出登录</a></li>
+								</ul>
+                    		</li>
+                        <!-- User Account Menu
+                        <li class="dropdown user user-menu">
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                
+                                <span class="hidden-xs">${user.name!}</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li class="user-header">
+                                    <img src="${request.contextPath}/static/img/user2-160x160.jpg" class="img-circle" alt="User Image">
+                                    <p>
+                                        ${user.name!}
+                                    </p>
+                                </li>
+                                <li class="user-footer">
+                                    <div class="pull-left">
+                                        <a href="javascript:void(0);" class="btn btn-default btn-flat">密码修改</a>
+                                    </div>
+                                    <div class="pull-right">
+                                        <a href="/logout" class="btn btn-default btn-flat">安全退出</a>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li> -->
+                    </ul>
+                </div>
+            </nav>
+        </header>
+        <!-- Left side column. contains the logo and sidebar -->
+        <aside class="main-sidebar">
+            <!-- sidebar: style can be found in sidebar.less -->
+            <section class="sidebar">
+                <!-- Sidebar Menu -->
+                <ul class="sidebar-menu"></ul>
+                <!-- /.sidebar-menu -->
+            </section>
+            <!-- /.sidebar -->
+        </aside>
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper" id="content-wrapper" style="background-color: #F3F7FA;min-height: inherit !important;">
+         	 
+            <div class="content-tabs" style="display:none;">
+                <button class="roll-nav roll-left tabLeft" onclick="scrollTabLeft()">
+                    <i class="fa fa-backward"></i>
+                </button>
+                <nav class="page-tabs menuTabs tab-ui-menu" id="tab-menu">
+                    <div class="page-tabs-content" style="margin-left: 0px;"></div>
+                </nav>
+                <button class="roll-nav roll-right tabRight" onclick="scrollTabRight()">
+                    <i class="fa fa-forward" style="margin-left: 3px;"></i>
+                </button>
+                <div class="btn-group roll-nav roll-right">
+                    <button class="dropdown tabClose" data-toggle="dropdown">页签操作
+                    	<i class="fa fa-caret-down" style="padding-left: 3px;"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-right" style="min-width: 128px;">
+                        <li><a class="tabReload" href="javascript:refreshTab();">刷新当前</a></li>
+                        <li><a class="tabCloseCurrent" href="javascript:closeCurrentTab();">关闭当前</a></li>
+                        <li><a class="tabCloseAll" href="javascript:closeOtherTabs(true);">全部关闭</a></li>
+                        <li><a class="tabCloseOther" href="javascript:closeOtherTabs();">除此之外全部关闭</a></li>
+                    </ul>
+                </div>
+                <button class="roll-nav roll-right fullscreen" ><i class="fa fa-arrows-alt"></i></button>
+            </div> 
+            <div class="content-iframe " >
+                <div class="tab-content " id="tab-content">
+
+                </div>
+            </div>
+            <!-- /.content -->
+        </div>
+        <!-- /.content-wrapper -->
+        <!-- Main Footer
+        <footer class="main-footer">
+            <div class="pull-right hidden-xs">
+                ibm中国
+            </div>
+            版权所有 &copy;ego 2015-2018&nbsp;&nbsp;&nbsp;&nbsp;   蜀ICP备16024545号-1
+        </footer>
+         -->
+    </div>
+   
+<!-- ./wrapper -->
+<!-- REQUIRED JS SCRIPTS -->
+<!-- jQuery 2.2.3 -->
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+
+<script src="${request.contextPath}/static/fonts/iconfont/iconfont.js"></script>
+<!-- layer -->
+<script src="${request.contextPath}/static/plugins/layer/layer.js"></script>
+<script type="text/javascript"
+	src="${request.contextPath}/static/js/common.js"></script>
+			
+<script type="text/javascript">
+    $(function() {
+    	if(navigator.userAgent.indexOf("QQ") > -1
+    			|| navigator.userAgent.indexOf("360")
+    			|| navigator.userAgent.indexOf("LBBROWSER")
+    			|| navigator.userAgent.indexOf("UBrowser")
+    			|| navigator.userAgent.indexOf("BIDUBrowser")
+    			|| navigator.userAgent.indexOf("TaoBrowser")
+    			|| navigator.userAgent.indexOf("Maxthon")
+    			|| navigator.userAgent.indexOf("MetaSr")){
+    		if(document.documentMode){
+    			openForm('indexModForm', '浏览器正在使用兼容模式，建议立即修改',
+    					'${ctxPath!}/tms/index/indexModForm', '500px', '500px');
+    		}
+    	}
+        $.ajax({
+            url: "${ctxPath!}/admin/menu/authMenu",
+            type: "GET",
+            dataType: "json",
+            success: function(result){
+                if (result.code == 0) {
+                    addTabs(({ id: '10008', title: '欢迎页', close: false, url: '${ctxPath!}/dashboard' }));
+                    //菜单格式
+                    var menus = result.data;
+                    $('.sidebar-menu').sidebarMenu({ data: menus, param: { strUser: 'admin' } });
+                    App.fixIframeCotent();
+                }
+            }
+        });
+		
+    });
+    function exit(){
+	    	showDialog({type:"config",clazz:"sure",title:"安全退出",msg:"确定退出系统吗？",back:function(){
+		    			window.location.href = '${ctxPath!}/logout';			
+				}
+		});
+	}
+    
+    function changePwd() {
+    	openForm('changePwd', '密码修改',
+				'${ctxPath!}/admin/user/initChangePwd', '500px', '300px');
+    }
+    
+	function showDialog(dialog){
+	    	var _type = dialog.type || "config";
+	    	var _clazz = dialog.clazz || "sure";
+	    	var _title = dialog.title || "确定操作?";
+	    	var _msg = dialog.msg || "";
+	    	var _fn = dialog.back || null;
+	    	var model_class,logo_img;
+	    	if(_type == "config"){
+	    		model_class = "operate_"+_clazz+"_modal";
+	    		logo_img = "dialog_logo";
+	    	}
+	    	var headMsg = "";
+	    	var iconName = "";
+	    	if(_clazz == 'del'){
+	    		headMsg = '删除提示';
+	    		iconName = 'icon-gantanhao';
+	    	}else{
+	    		headMsg = '确认提示';
+	    		iconName = 'icon-gou';
+	    	}
+	    	var content_class = "";
+	    	$(".self-modal").remove();
+	    	var dialogHtml = '<div class="modal fade self-modal '+model_class+'"  tabindex="-1" role="dialog"  aria-hidden="true">' +
+	    		'<div class="modal-dialog">'+
+	    		'<div class="modal-content '+content_class+'">'+
+	    		'<div class="modal-header newdel">'+
+	    		'<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>'+
+	    		'<h5 class="modal-title" >'+headMsg+'</h5>'+
+	    		'</div>'+            
+	    		'<div class="modal-logo-div newdel">'+
+	    		'<div class="modal-logo">'+
+	    		'<i class="iconfont '+iconName+'"></i>'+
+	    		'</div></div>'+
+	    		'<div class="modal-body">'+
+	    		'<div class="modal-body-desc">'+_msg+'</div>'+            
+	    		'</div>';
+	    	if(_type == "config"){
+	    		dialogHtml += '<div class="modal-footer"><div class="newdel"><button type="button" class="btn btn-primary sure-btn" >确定</button>';
+	    		dialogHtml += '<button type="button" data-dismiss="modal" class="btn cancel-btn" >取消</button></div></div>';
+	    	}	
+	    	dialogHtml += '</div></div></div>'; 	
+	    	$("body").append(dialogHtml);			            		
+	    	if(_type == "config"){
+	    		$("."+model_class + " .sure-btn").click(function(){
+	    			$(this).attr("disabled",true);
+	    			$("."+model_class).modal('hide');
+	    			if(_fn)_fn();
+	    		})
+	    	}
+	    	$("."+model_class).modal('show');
+	    	$(".modal-backdrop.fade.in").css("opacity",0);
+	   
+    }
+	$(".user-menu").hover(function() {
+		$(".dropdown-menu").show();
+	}, function() {
+		$(".dropdown-menu").hide();
+	});
+</script>
+</body>
+</html>

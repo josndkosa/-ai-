@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="" name="description" />
+<meta content="" name="author" />
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/bootstrap-select/css/bootstrap-select.min.css">
+<!-- 滚动条 -->	
+<!-- Theme style -->
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<link href="${request.contextPath}/static/min/css/supershopui.common.min.css" rel="stylesheet" />
+<!--  notification -->
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-default.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-attached.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-growl.css">
+<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+<link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+
+<style>
+	html,body{
+		height:100%;
+	}
+	/* 表格 */
+	.dataTables_scrollBody{
+		overflow: inherit !important;
+	}
+	
+	/* 确保分页控件显示 */
+	.dataTables_paginate {
+		display: block !important;
+		text-align: right;
+		padding-top: 0.25em;
+	}
+	
+	.paginate_button {
+		box-sizing: border-box;
+		display: inline-block;
+		min-width: 1.5em;
+		padding: 0.5em 1em;
+		margin-left: 2px;
+		text-align: center;
+		text-decoration: none !important;
+		cursor: pointer;
+		color: #333 !important;
+		border: 1px solid transparent;
+		border-radius: 2px;
+	}
+	
+	.paginate_button:hover {
+		background: #eee;
+	}
+	
+	.paginate_button.current {
+		background: #337ab7;
+		color: white !important;
+	}
+	
+	.dataTables_info {
+		padding-top: 0.85em;
+	}
+</style>
+</head>
+
+<body>
+	<!-- Main content -->
+	<section class="content" style="background-color:#F3F7FA;">
+		<div class="content-title">
+			<div class="panel-url">
+				<span><a href="javascript:toDashboard()">首页</a><span class="separator">/</span></span>
+				<span>基础资料<span class="separator">/</span></span>
+				<span>书籍管理</span>
+			</div>
+			<div class="panel-search-form">
+				<form id="searchForm" method="post" action="${ctxPath!}/tcms/address/list">
+					<input type="text" name="bookName" onkeydown="keyDown(event)" class="form-control" maxlength="20"
+						placeholder="请输入书名">
+					<a id="btnSearch" class="btn btn-primary btn-sm lr-search">查 询</a>
+				</form>
+			</div>
+		</div>
+		<div class="center-Panel" >
+			<div class="panel-btn-div">
+				<a class="btn btn-primary self-btn-insert btn-sm self-full-add" onclick="javascript:add();">+ 新增</a>
+			</div>
+			
+			<div class="self-grid-panel">
+				<table id="list_tab"
+					class="table-striped table-condensed table-hover table">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>书名</th>
+							<th>书籍类型</th>
+							<th>副标题</th>
+							<th>作者</th>
+							<th>出版社</th>
+							<th>ISBN编码</th>
+							<th>简介</th>
+							<th>操作</th>
+						</tr>
+					</thead>
+				</table>
+			</div>
+		</div>
+	</section>
+	
+</body>
+</html>
+
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+<script src="${request.contextPath}/static/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+
+<!-- DataTables -->
+<script src="${request.contextPath}/static/plugins/datatables/jquery.dataTables.js"></script>
+<script src="${request.contextPath}/static/plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/js/bootstrap-contextmenu.js"></script>
+
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+
+<!-- notification -->
+<script src="${request.contextPath}/static/plugins/notification/classie.js"></script>
+<script src="${request.contextPath}/static/plugins/notification/modernizr.custom.js"></script>
+<!-- 滚动条 -->
+<script src="${request.contextPath}/static/plugins/notification/notificationFx.js"></script>
+<script src="${request.contextPath}/static/plugins/kindeditor-4.1.10/kindeditor-script.js"></script>
+
+<script type="text/javascript">
+	var grantType_tab;
+	$(function() {
+		//初始化高度
+		initIframeHeight();
+		//初始化表格
+		var no = 0;
+		grantType_tab = $('#list_tab').DataTable({
+			"dom" : 'lrtip',
+			"processing" : true,
+			"searching" : false,
+			"serverSide" : true, //启用服务器端分页
+			"bInfo" : true,
+			"ordering" : false,
+			"displayLength": 10,  // 每页显示10条记录
+			"lengthChange": false,  // 禁用改变每页显示数量
+			"pagingType": "full_numbers",  // 修改为完整数字分页样式，显示更多页码
+			"language" : {
+                "lengthMenu": "每页 _MENU_ 条",
+                "zeroRecords": "没有找到记录",
+                "info": "从 _START_ 到 _END_ 条记录 总记录数为 _TOTAL_ 条",
+                "infoEmpty": "无记录",
+                "infoFiltered": "(从 _MAX_ 条中过滤)",
+                "paginate": {
+                    "first": "首页",
+                    "last": "末页",
+                    "next": "›",
+                    "previous": "‹"
+                }
+            },
+			"ajax" : {
+				"url" : "${ctxPath!}/tcms/book/list",
+				"type" : "post",
+				"data": function(d) {
+					// 添加额外的参数，如搜索条件
+					d.bookName = $('input[name="bookName"]').val();
+					return d;
+				},
+				"dataSrc": function(json) {
+					// 确保从服务器获取正确的数据结构
+					console.log("服务器返回数据:", json);
+					return json.data || [];
+				}
+			},
+			"columns" : [{
+				"data" : "id",
+				"orderable" : false,
+				"visible" : false
+			}, {
+				"data" : "bookName",
+				width: "15%"
+			}, {
+				"data" : "bookGenre",
+				width: "10%"
+			}, {
+				"data" : "subtitle",
+				width: "15%"
+			}, {
+				"data" : "author",
+				width: "10%"
+			},{
+				"data" : "publisher",
+				width: "10%"
+			},{
+				"data" : "isbn",
+				width: "10%"
+			},{
+				"data" : "description",
+				width: "20%",
+				render: function (data, type, row, meta) {
+					data = $.len(data)
+					let content = data;
+					if (20<data.length){
+						content = data.substring(0, 30) + "....";
+					}
+					return "<label title='" + data +"' style='cursor:pointer'>" + content + "</label>";
+				}
+			}],
+			"fnFooterCallback" : function(nFoot, data) {
+				modalPageFooter(data);
+			},
+			"initComplete": function(settings, json) {
+				// 确保分页控件显示
+				$('.dataTables_paginate').show();
+				$('.dataTables_info').show();
+				
+				console.log("初始化完成，返回数据:", json);
+				console.log("总记录数:", json.iTotalRecords);
+				console.log("当前页记录数:", (json.data || []).length);
+			},
+			"columnDefs" : [ {
+				targets : 0,
+				data : null,
+				render : function(data) {
+					return "<input type='checkbox'  id='id' name='ids' value='"
+							+ data.id + "'><label class='self-box-label'></label>";
+				},
+				targets : 8,
+				data : null,
+				width: "10%",
+				render : function(data,index,row,meta) {
+					var id = data.id;
+					var clazz = "dropdown";
+					if (meta.col <= 2) {
+						clazz = "dropup";
+					} else{
+						if((meta.col - meta.row) <= 2){
+							clazz = "dropup";
+						}
+					}
+					let html = '<button class="btn btn-sm self-drop-btn" onclick="mod(' + id + ')">详情</button>';
+					html += '<div class="'+clazz+'" style="display:inline-block;">'+
+					'<button class="btn btn-sm self-drop-btn dropdown-toggle" type="button" id="dropdownMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">'+
+					'更多<span class="caret"></span></button>'+
+					'<ul class="dropdown-menu" aria-labelledby="dropdownMenu">' +
+					'<li><a href="javascript:chapters('+id+')">章节</a></li>'+
+					'<li><a href="javascript:del('+id+')">删除</a></li>' +
+					'</ul></div>';
+					return html;
+				}
+			}]
+		});
+		// 自定义表格的宽度
+		$('#list_tab tbody').on('click', 'tr', function() {
+			if ($(this).hasClass('selected')) {
+				$(this).removeClass('selected');
+				$(this).find('input[type="checkbox"]').prop("checked", !$(this).find('input[type="checkbox"]').prop("checked"));
+			} else {
+				grantType_tab.$('tr.selected').removeClass('selected');
+				$(this).addClass('selected');
+				$(this).find('input[type="checkbox"]').prop("checked", !$(this).find('input[type="checkbox"]').prop("checked"));
+			}
+		});
+
+		$("#btnSearch").on("click", function() {
+			// 刷新表格，会自动带上搜索参数
+			grantType_tab.ajax.reload();
+		});
+		
+		// 确保分页控件显示
+		$('.dataTables_paginate').css('display', 'block');
+		$('.dataTables_info').css('display', 'block');
+		
+		// 添加CSS样式确保分页按钮正常显示
+		$("<style>")
+			.prop("type", "text/css")
+			.html(`
+				/* 分页容器样式 */
+				.dataTables_paginate {
+					display: flex !important;
+					justify-content: center;
+					margin-top: 15px;
+					margin-bottom: 10px;
+				}
+				
+				/* 分页按钮通用样式 */
+				.dataTables_paginate .paginate_button {
+					display: inline-block;
+					min-width: 32px;
+					height: 32px;
+					line-height: 30px;
+					padding: 0;
+					margin: 0 4px;
+					text-align: center;
+					border: 1px solid #d9d9d9;
+					border-radius: 2px;
+					cursor: pointer;
+					color: rgba(0, 0, 0, 0.85);
+					background-color: #fff;
+					box-sizing: border-box;
+					font-size: 14px;
+				}
+				
+				/* 当前页按钮样式 */
+				.dataTables_paginate .paginate_button.current {
+					color: #fff !important;
+					background-color: #1890ff;
+					border-color: #1890ff;
+					box-shadow: none;
+				}
+				
+				/* 禁用按钮样式 */
+				.dataTables_paginate .paginate_button.disabled {
+					color: rgba(0, 0, 0, 0.25) !important;
+					border-color: #d9d9d9;
+					background-color: #f5f5f5;
+					cursor: not-allowed;
+				}
+				
+				/* 鼠标悬停样式 */
+				.dataTables_paginate .paginate_button:hover:not(.current):not(.disabled) {
+					color: #1890ff !important;
+					border-color: #1890ff;
+					background-color: #fff;
+				}
+				
+				/* 分页信息样式 */
+				.dataTables_info {
+					display: block !important;
+					padding-top: 8px;
+					color: rgba(0, 0, 0, 0.65);
+					text-align: center;
+					margin: 0;
+					font-size: 14px;
+				}
+			`)
+			.appendTo("head");
+	});
+
+	// 章节管理
+function chapters(id) {
+    window.location.href = "${ctxPath!}/tcms/chapters/" + id;
+//     本地储存id值
+    localStorage.setItem("bookId", id);
+}
+
+function keyDown(ev){
+		if (ev.keyCode == 13) {
+			$("#btnSearch").click();
+		}
+	}
+
+	function add() {
+		openForm('addStudent', '新增书籍', '${ctxPath!}/tcms/book/form', '900px', '700px');
+	}
+
+	function mod(bookId){
+		let id = "";
+		if(bookId){
+			id = bookId;
+		}else{
+			const iptChecked = $('input[type="checkbox"]:checked');
+			if(iptChecked.length == 0){
+				showWarningDialog({msg:"请选择要修改的书籍"});
+				return false;
+			}else if(iptChecked.length > 1){
+				showWarningDialog({msg:"请选择一条信息修改"});
+				return false;
+			}else{
+				id = iptChecked.attr('value');
+			}
+		}
+		if(id){
+			openForm('addStudent', '修改书籍', '${ctxPath!}/tcms/book/form?id='+id, '900px', '700px');
+		}
+	}
+
+	function del(operateId){
+		let ids = "";
+		if(operateId){
+			ids = operateId;
+		}else{
+			var iptChecked = $('input[type="checkbox"]:checked');
+			if(iptChecked.length == 0){
+				showWarningDialog({msg:"请选择要删除的书籍"});
+			}else{
+				iptChecked.each(function(i,v){
+					var id = $(v).attr('value');
+					if(!id){
+						return;
+					}
+					if(ids == ""){
+						ids += id;
+					}else{
+						ids += ","+id;
+					}
+				});
+			}
+		}
+		showDelDialog({msg:"确定删除所选书籍吗?",back:function(){
+			$.ajax({
+				url:"${ctxPath!}/tcms/book/delete",
+				type:"POST",
+				dataType:"json",
+				data: { ids: ids },
+				success:function(result){
+					if(result.code == 0){
+						showSuccessDialog({
+							msg:"删除成功",
+							fn:function(){
+								$("#btnSearch").click();
+							}
+						});
+					}else{
+						showFailDialog({title:"删除失败",msg:result.message});
+					}
+				}
+			});
+		}});
+	}
+</script>

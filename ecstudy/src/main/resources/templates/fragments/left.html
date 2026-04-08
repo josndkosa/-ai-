@@ -1,0 +1,15 @@
+                <!-- 面试管理 -->
+                <li class="treeview" th:classappend="${navurl.indexOf('/tcms/interview') gt -1 ? 'active' : ''}">
+                    <a href="#"><i class="icon iconfont icon-moxing"></i><span>面试管理</span><i class="icon iconfont icon-arrowright"></i></a>
+                    <ul class="treeview-menu">
+                        <li th:classappend="${navurl.indexOf('/tcms/interviewSession/list') gt -1 ? 'active' : ''}">
+                            <a th:href="@{/tcms/interviewSession/list}"><i class="icon iconfont icon-circle-small"></i>面试记录</a>
+                        </li>
+                        <li th:classappend="${navurl.indexOf('/tcms/interviewQuestion/list') gt -1 ? 'active' : ''}">
+                            <a th:href="@{/tcms/interviewQuestion/list}"><i class="icon iconfont icon-circle-small"></i>题目管理</a>
+                        </li>
+                        <li th:classappend="${navurl.indexOf('/tcms/interviewStats/page') gt -1 ? 'active' : ''}">
+                            <a th:href="@{/tcms/interviewStats/page}"><i class="icon iconfont icon-circle-small"></i>统计分析</a>
+                        </li>
+                    </ul>
+                </li> 

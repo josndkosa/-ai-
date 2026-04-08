@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>面试详情报告</title>
+    <link rel="stylesheet" href="/static/ui/global/bootstrap/css/bootstrap.min.css">
+    <link href="/static/ui/global/font-awesome/css/font-awesome.css" rel="stylesheet" />
+    <!-- 引入 ECharts -->
+    <script src="/static/plugins/echarts/echarts.min.js"></script>
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            padding: 30px 15px;
+        }
+        .breadcrumb-container {
+            margin-bottom: 20px;
+        }
+        .breadcrumb {
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            padding: 12px 20px;
+        }
+        .session-info-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .session-header {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 20px;
+            position: relative;
+        }
+        .session-header h3 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 24px;
+        }
+        .session-status {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.2);
+            font-size: 14px;
+        }
+        .session-body {
+            padding: 20px;
+        }
+        .session-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .session-col {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 15px;
+        }
+        .session-label {
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+        .session-value {
+            font-size: 16px;
+        }
+        .qa-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .qa-header {
+            background: #f9fafc;
+            border-bottom: 1px solid #eee;
+            padding: 15px 20px;
+        }
+        .qa-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin: 0;
+        }
+        .qa-body {
+            padding: 20px;
+        }
+        .qa-stats {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            background: #f9fafc;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .qa-stat-item {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            padding: 15px 5px;
+            border-right: 1px solid #eee;
+        }
+        .qa-stat-item:last-child {
+            border-right: none;
+        }
+        .qa-stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2980b9;
+        }
+        .qa-stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+        .qa-score-high {
+            color: #2ecc71;
+        }
+        .qa-score-medium {
+            color: #f39c12;
+        }
+        .qa-score-low {
+            color: #e74c3c;
+        }
+        .qa-footer {
+            background: #f9fafc;
+            border-top: 1px solid #eee;
+            padding: 12px 20px;
+            text-align: right;
+        }
+        .qa-table {
+            margin-top: 30px;
+        }
+        .score-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .badge-high {
+            background: #2ecc71;
+        }
+        .badge-medium {
+            background: #f39c12;
+        }
+        .badge-low {
+            background: #e74c3c;
+        }
+        .back-btn {
+            margin-bottom: 20px;
+        }
+        .btn-back {
+            background: white;
+            border: 1px solid #ddd;
+            color: #7f8c8d;
+            transition: all 0.2s ease;
+        }
+        .btn-back:hover {
+            background: #f9fafc;
+            color: #2c3e50;
+        }
+        .session-feedback {
+            background: #f9fafc;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            border-radius: 0 6px 6px 0;
+            margin-top: 15px;
+        }
+        .ability-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            background: #e8f5fe;
+            color: #3498db;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        .loading-text {
+            text-align: center;
+            color: #95a5a6;
+            margin: 30px 0;
+            font-size: 16px;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            overflow: hidden;
+            padding: 20px;
+        }
+        .chart-header {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+        .chart-body {
+            height: 300px;
+        }
+        .chart-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -15px;
+        }
+        .chart-col {
+            flex: 0 0 50%;
+            padding: 0 15px;
+        }
+        .stats-summary {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px 20px;
+        }
+        .stats-item {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stats-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+        .stats-label {
+            font-size: 12px;
+            color: #95a5a6;
+            text-transform: uppercase;
+        }
+        
+        /* AI评价样式 */
+        .ai-feedback-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .feedback-section {
+            margin-bottom: 15px;
+        }
+        .feedback-section strong {
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .feedback-content {
+            color: #34495e;
+            line-height: 1.5;
+            font-size: 14px;
+            text-align: justify;
+        }
+        .feedback-section ul {
+            padding-left: 20px;
+        }
+        .feedback-section li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="back-btn">
+        <button class="btn btn-back" onclick="goBack()"><i class="fa fa-arrow-left"></i> 返回面试列表</button>
+    </div>
+    
+    <div class="breadcrumb-container">
+        <ol class="breadcrumb">
+            <li><a href="javascript:toDashboard()">首页</a></li>
+            <li><a href="javascript:goBack()">面试数据管理</a></li>
+            <li class="active">面试详情</li>
+        </ol>
+    </div>
+    
+    <!-- 数据统计摘要 -->
+    <div class="stats-summary" id="statsSummary">
+        <!-- 这里将由JS动态生成统计数据 -->
+    </div>
+    
+    <!-- 面试会话信息卡片 -->
+    <div class="session-info-card" id="sessionInfoCard">
+        <div class="session-header">
+            <h3 id="sessionPosition">加载中...</h3>
+            <div class="session-status" id="sessionStatus"></div>
+        </div>
+        <div class="session-body">
+            <div class="session-row">
+                <div class="session-col">
+                    <div class="session-label">用户ID</div>
+                    <div class="session-value" id="sessionUserId"></div>
+                </div>
+                <div class="session-col">
+                    <div class="session-label">场景</div>
+                    <div class="session-value" id="sessionScenario"></div>
+                </div>
+                <div class="session-col">
+                    <div class="session-label">开始时间</div>
+                    <div class="session-value" id="sessionStartTime"></div>
+                </div>
+                <div class="session-col">
+                    <div class="session-label">结束时间</div>
+                    <div class="session-value" id="sessionEndTime"></div>
+                </div>
+            </div>
+            
+            <div class="session-label">能力分数</div>
+            <div class="session-value" id="sessionAbilities"></div>
+            
+            <div class="session-label">AI评价</div>
+            <div class="session-value">
+                <div class="session-feedback" id="sessionFeedback"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 能力分析图表 -->
+    <div class="chart-container">
+        <div class="chart-header">
+            <h3 class="chart-title">能力分析</h3>
+        </div>
+        <div class="chart-body" id="abilityRadarChart"></div>
+    </div>
+    
+    <!-- 表现趋势图表 -->
+    <div class="chart-row">
+        <div class="chart-col">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">问题表现对比</h3>
+                </div>
+                <div class="chart-body" id="questionComparisonChart"></div>
+            </div>
+        </div>
+        <div class="chart-col">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">评分分布</h3>
+                </div>
+                <div class="chart-body" id="scoreDistributionChart"></div>
+            </div>
+        </div>
+    </div>
+    
+    <h3>问答记录</h3>
+    <div id="qaList">
+        <div class="loading-text">正在加载数据，请稍候...</div>
+    </div>
+</div>
+
+<script src="/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<script>
+// 获取会话ID
+var session_id = new URLSearchParams(window.location.search).get('session_id');
+if (!session_id) {
+    alert('未获取到面试会话ID，无法加载数据');
+    goBack();
+}
+
+// 通用JSON安全解析工具函数
+function safeParseJSON(jsonString, defaultValue) {
+    if (!jsonString) return defaultValue || {};
+    try {
+        return JSON.parse(jsonString);
+    } catch (e) {
+        console.error('JSON解析错误:', e, jsonString);
+        return defaultValue || {};
+    }
+}
+
+// 安全获取JSON对象中的嵌套属性
+function safeGetNestedValue(obj, path, defaultValue) {
+    if (!obj) return defaultValue;
+    
+    const keys = path.split('.');
+    let result = obj;
+    
+    for (let i = 0; i < keys.length; i++) {
+        if (result === null || result === undefined || typeof result !== 'object') {
+            return defaultValue;
+        }
+        result = result[keys[i]];
+    }
+    
+    return (result === null || result === undefined) ? defaultValue : result;
+}
+
+// 格式化分数显示
+function formatScore(score, defaultValue) {
+    if (score === null || score === undefined || isNaN(parseFloat(score))) {
+        return defaultValue || '-';
+    }
+    return parseFloat(score).toFixed(1) + '分';
+}
+
+// 格式化AI评价内容
+function formatAIFeedback(feedback) {
+    if (!feedback) return '暂无评价';
+    
+    try {
+        var parsed = safeParseJSON(feedback);
+        
+        // 创建一个格式化的HTML结构
+        var html = '<div class="ai-feedback-container">';
+        
+        // 添加优点
+        if (parsed.advantages) {
+            html += '<div class="feedback-section"><strong>优点：</strong>' + 
+                   '<div class="feedback-content">' + parsed.advantages + '</div></div>';
+        }
+        
+        // 添加不足
+        if (parsed.disadvantages) {
+            html += '<div class="feedback-section"><strong>不足：</strong>' + 
+                   '<div class="feedback-content">' + parsed.disadvantages + '</div></div>';
+        }
+        
+        // 添加建议
+        if (parsed.advice) {
+            html += '<div class="feedback-section"><strong>建议：</strong>' + 
+                   '<div class="feedback-content">' + parsed.advice + '</div></div>';
+        }
+        
+        // 添加推荐资源
+        if (parsed.recommendations && parsed.recommendations.length > 0) {
+            html += '<div class="feedback-section"><strong>推荐资源：</strong><ul>';
+            parsed.recommendations.forEach(function(rec) {
+                html += '<li><a href="' + rec.url + '" target="_blank">' + rec.title + '</a></li>';
+            });
+            html += '</ul></div>';
+        }
+        
+        html += '</div>';
+        
+        return html;
+    } catch (e) {
+        // 如果解析失败，直接返回原文本
+        return feedback;
+    }
+}
+
+// 全局变量存储问答数据
+var qaData = [];
+var sessionData = null;
+
+// 处理响应式布局
+function handleResponsiveLayout() {
+    if (window.innerWidth <= 768) {
+        $('.chart-col').css('flex', '0 0 100%');
+    } else {
+        $('.chart-col').css('flex', '1');
+    }
+}
+
+// 初始调用一次
+$(window).on('load', function() {
+    handleResponsiveLayout();
+});
+
+// 窗口大小变化时调用
+$(window).resize(handleResponsiveLayout);
+
+// 初始化图表
+var abilityRadarChart = null;
+var questionComparisonChart = null;
+var scoreDistributionChart = null;
+
+// 加载会话信息
+function loadSessionInfo() {
+    $.get('/tcms/interviewSession/detail/' + session_id, function(session) {
+        sessionData = session;
+        if (session) {
+            // 填充基本信息
+            $('#sessionPosition').text(session.position || '未知岗位');
+            $('#sessionUserId').text(session.userId || '-');
+            $('#sessionScenario').text(session.scenario || '-');
+            $('#sessionStartTime').text(session.startTime || '-');
+            $('#sessionEndTime').text(session.endTime || '-');
+            
+            // 格式化并显示AI评价
+            var formattedFeedback = formatAIFeedback(session.aiFeedback);
+            $('#sessionFeedback').html(formattedFeedback);
+            
+            // 设置状态
+            var statusClass = session.status === '已完成' ? 'badge-high' : 'badge-medium';
+            $('#sessionStatus').html('<span class="' + statusClass + '">' + (session.status || '未知') + '</span>');
+            
+            // 处理能力分数
+            var abilitiesHtml = '';
+            if (session.aiAbilityScores) {
+                var parsed = safeParseJSON(session.aiAbilityScores);
+                var abilities = safeGetNestedValue(parsed, 'abilities', {});
+                
+                for (var k in abilities) {
+                    abilitiesHtml += '<span class="ability-badge">' + k + ': ' + formatScore(abilities[k]) + '</span>';
+                }
+                
+                // 渲染能力雷达图
+                if (Object.keys(abilities).length > 0) {
+                    renderAbilityRadarChart(abilities);
+                }
+            }
+            $('#sessionAbilities').html(abilitiesHtml || '暂无能力评分');
+        } else {
+            $('#sessionInfoCard').html('<div class="alert alert-danger">未找到面试会话数据</div>');
+        }
+    }).fail(function() {
+        $('#sessionInfoCard').html('<div class="alert alert-danger">加载面试会话数据失败</div>');
+    });
+}
+
+// 加载问答列表
+function loadQAList() {
+    $.get('/tcms/interviewSession/qaList?session_id=' + session_id, function(res) {
+        if (res.data && res.data.length > 0) {
+            qaData = res.data;
+            renderQAList(qaData);
+            renderStatsSummary(qaData);
+            renderQuestionComparisonChart(qaData);
+            renderScoreDistributionChart(qaData);
+        } else {
+            $('#qaList').html('<div class="alert alert-info">暂无问答记录</div>');
+            $('#statsSummary').hide();
+            $('.chart-container').hide();
+        }
+    }).fail(function() {
+        $('#qaList').html('<div class="alert alert-danger">加载问答数据失败</div>');
+        $('#statsSummary').hide();
+        $('.chart-container').hide();
+    });
+}
+
+    // 渲染统计数据摘要
+function renderStatsSummary(qaData) {
+    var totalQuestions = qaData.length;
+    var totalScore = 0;
+    var highestScore = 0;
+    var lowestScore = 100;
+    var avgResponseTime = 0;
+    var totalResponseTime = 0;
+    var scoreCount = 0;
+    
+    // 从会话数据中获取总分
+    if (sessionData && sessionData.aiAbilityScores) {
+        var sessionScores = safeParseJSON(sessionData.aiAbilityScores);
+        var sessionTotalScore = safeGetNestedValue(sessionScores, 'totalScore', null);
+        if (sessionTotalScore !== null) {
+            var parsedScore = parseFloat(sessionTotalScore);
+            if (!isNaN(parsedScore)) {
+                $('#statsSummary').append('<div class="stats-item"><div class="stats-value">' + 
+                    formatScore(parsedScore, '0.0') + '</div><div class="stats-label">总评分</div></div>');
+            }
+        }
+    }
+    
+    qaData.forEach(function(qa) {
+        var evalObj = safeParseJSON(qa.evaluationJson);
+        var score = safeGetNestedValue(evalObj, 'scores.total', 0);
+        score = parseFloat(score) || 0;
+        
+        if (score > 0) {
+            totalScore += score;
+            highestScore = Math.max(highestScore, score);
+            lowestScore = Math.min(lowestScore, score);
+            scoreCount++;
+        }
+        
+        // 计算回答时间（如果有）
+        if (qa.createdAt) {
+            var responseTime = 0; // 这里可以计算实际回答时间
+            totalResponseTime += responseTime;
+        }
+    });
+    
+    var avgScore = scoreCount > 0 ? (totalScore / scoreCount).toFixed(1) : 0;
+    avgResponseTime = totalQuestions > 0 ? (totalResponseTime / totalQuestions).toFixed(1) : 0;
+    
+    if (lowestScore > highestScore) lowestScore = 0;
+    
+    var html = '';
+    html += '<div class="stats-item">';
+    html += '<div class="stats-value">' + totalQuestions + '</div>';
+    html += '<div class="stats-label">总问题数</div>';
+    html += '</div>';
+    
+    html += '<div class="stats-item">';
+    html += '<div class="stats-value">' + formatScore(avgScore, '0.0') + '</div>';
+    html += '<div class="stats-label">平均分数</div>';
+    html += '</div>';
+    
+    html += '<div class="stats-item">';
+    html += '<div class="stats-value">' + formatScore(highestScore, '0.0') + '</div>';
+    html += '<div class="stats-label">最高分数</div>';
+    html += '</div>';
+    
+    html += '<div class="stats-item">';
+    html += '<div class="stats-value">' + formatScore(lowestScore, '0.0') + '</div>';
+    html += '<div class="stats-label">最低分数</div>';
+    html += '</div>';
+    
+    $('#statsSummary').html(html);
+}
+
+// 渲染能力雷达图
+function renderAbilityRadarChart(abilities) {
+    if (!abilities) return;
+    
+    var chartDom = document.getElementById('abilityRadarChart');
+    abilityRadarChart = echarts.init(chartDom);
+    
+    var indicators = [];
+    var data = [];
+    
+    for (var key in abilities) {
+        indicators.push({ name: key, max: 100 });
+        data.push(parseFloat(abilities[key]));
+    }
+    
+    var option = {
+        tooltip: {},
+        radar: {
+            indicator: indicators,
+            radius: '65%'
+        },
+        series: [{
+            name: '能力评分',
+            type: 'radar',
+            data: [{
+                value: data,
+                name: '能力得分',
+                areaStyle: {
+                    opacity: 0.3
+                },
+                lineStyle: {
+                    width: 2
+                },
+                itemStyle: {
+                    color: '#3498db'
+                }
+            }]
+        }]
+    };
+    
+    abilityRadarChart.setOption(option);
+    
+    // 窗口大小变化时自动调整图表大小
+    window.addEventListener('resize', function() {
+        abilityRadarChart.resize();
+    });
+}
+
+// 渲染问题表现对比图
+function renderQuestionComparisonChart(qaData) {
+    if (!qaData || qaData.length === 0) return;
+    
+    var chartDom = document.getElementById('questionComparisonChart');
+    questionComparisonChart = echarts.init(chartDom);
+    
+    var questions = [];
+    var scores = [];
+    
+    qaData.forEach(function(qa, index) {
+        var evalObj = safeParseJSON(qa.evaluationJson);
+        var score = safeGetNestedValue(evalObj, 'scores.total', 0);
+        score = parseFloat(score) || 0;
+        
+        questions.push('问题 ' + (index + 1));
+        scores.push(score);
+    });
+    
+    var option = {
+        tooltip: {
+            trigger: 'axis',
+            formatter: '{b}: {c}分'
+        },
+        xAxis: {
+            type: 'category',
+            data: questions,
+            axisLabel: {
+                interval: 0,
+                rotate: 30
+            }
+        },
+        yAxis: {
+            type: 'value',
+            name: '分数',
+            max: 100,
+            min: 0
+        },
+        series: [{
+            data: scores,
+            type: 'bar',
+            itemStyle: {
+                color: function(params) {
+                    var score = params.value;
+                    if (score >= 80) return '#2ecc71';
+                    if (score >= 60) return '#f39c12';
+                    return '#e74c3c';
+                }
+            },
+            label: {
+                show: true,
+                position: 'top',
+                formatter: function(params) {
+                    return formatScore(params.value);
+                }
+            }
+        }]
+    };
+    
+    questionComparisonChart.setOption(option);
+    
+    // 窗口大小变化时自动调整图表大小
+    window.addEventListener('resize', function() {
+        questionComparisonChart.resize();
+    });
+}
+
+// 渲染评分分布图
+function renderScoreDistributionChart(qaData) {
+    if (!qaData || qaData.length === 0) return;
+    
+    var chartDom = document.getElementById('scoreDistributionChart');
+    scoreDistributionChart = echarts.init(chartDom);
+    
+    // 收集所有评分指标
+    var allScoreKeys = new Set();
+    var scoresByKey = {};
+    
+    qaData.forEach(function(qa) {
+        var evalObj = qa.evaluationJson ? JSON.parse(qa.evaluationJson) : {};
+        if (evalObj.scores) {
+            for (var key in evalObj.scores) {
+                if (key !== 'total') {
+                    allScoreKeys.add(key);
+                    if (!scoresByKey[key]) {
+                        scoresByKey[key] = [];
+                    }
+                    scoresByKey[key].push(parseFloat(evalObj.scores[key]));
+                }
+            }
+        }
+    });
+    
+    // 计算每个指标的平均分
+    var scoreCategories = [];
+    var averageScores = [];
+    
+    allScoreKeys.forEach(function(key) {
+        scoreCategories.push(key);
+        var scores = scoresByKey[key];
+        var avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+        averageScores.push(parseFloat(avg).toFixed(1));
+    });
+    
+    var option = {
+        tooltip: {
+            trigger: 'item',
+            formatter: function(params) {
+                return params.name + ': ' + formatScore(params.value[params.dataIndex]);
+            }
+        },
+        radar: {
+            indicator: scoreCategories.map(function(cat) {
+                return { name: cat, max: 100 };
+            }),
+            radius: '65%'
+        },
+        series: [{
+            type: 'radar',
+            data: [{
+                value: averageScores,
+                name: '评分分布',
+                areaStyle: {
+                    opacity: 0.3
+                },
+                lineStyle: {
+                    width: 2
+                },
+                itemStyle: {
+                    color: '#9b59b6'
+                }
+            }]
+        }]
+    };
+    
+    scoreDistributionChart.setOption(option);
+    
+    // 窗口大小变化时自动调整图表大小
+    window.addEventListener('resize', function() {
+        scoreDistributionChart.resize();
+    });
+}
+
+// 渲染问答列表
+function renderQAList(qaData) {
+    var html = '';
+    
+    qaData.forEach(function(qa, index) {
+        var evalObj = qa.evaluationJson ? JSON.parse(qa.evaluationJson) : {};
+        var totalScore = evalObj.scores ? evalObj.scores.total : '-';
+        
+        // 确定分数等级
+        var scoreClass = '';
+        var badgeClass = '';
+        if (totalScore !== '-') {
+            if (totalScore >= 80) {
+                scoreClass = 'qa-score-high';
+                badgeClass = 'badge-high';
+            } else if (totalScore >= 60) {
+                scoreClass = 'qa-score-medium';
+                badgeClass = 'badge-medium';
+            } else {
+                scoreClass = 'qa-score-low';
+                badgeClass = 'badge-low';
+            }
+        }
+        
+        // 获取详细分数
+        var detailScores = {};
+        if (evalObj.scores) {
+            detailScores = evalObj.scores;
+            delete detailScores.total;  // 移除总分，单独显示
+        }
+        
+        html += '<div class="qa-card">';
+        html += '<div class="qa-header">';
+        html += '<h4 class="qa-title">问题 ' + (index + 1) + ': ' + (qa.question || '未知问题') + '</h4>';
+        html += '</div>';
+        html += '<div class="qa-body">';
+        
+        // 评分统计
+        html += '<div class="qa-stats">';
+        html += '<div class="qa-stat-item">';
+        html += '<div class="qa-stat-value ' + scoreClass + '">' + (totalScore !== '-' ? formatScore(totalScore) : '未评分') + '</div>';
+        html += '<div class="qa-stat-label">总分</div>';
+        html += '</div>';
+        
+        // 添加详细分数
+        for (var key in detailScores) {
+            html += '<div class="qa-stat-item">';
+            html += '<div class="qa-stat-value">' + formatScore(detailScores[key]) + '</div>';
+            html += '<div class="qa-stat-label">' + key + '</div>';
+            html += '</div>';
+        }
+        html += '</div>';
+        
+        // 答案内容
+        html += '<div class="session-label">回答内容</div>';
+        html += '<div class="session-value">' + (qa.answerText || '未记录回答') + '</div>';
+        
+        // AI反馈
+        if (qa.aiFeedback) {
+            html += '<div class="session-label">AI反馈</div>';
+            html += '<div class="session-value"><div class="session-feedback">' + qa.aiFeedback + '</div></div>';
+        }
+        
+        html += '</div>';
+        html += '<div class="qa-footer">';
+        html += '<button class="btn btn-primary" onclick="showQADetail(' + qa.id + ')">查看详细报告</button>';
+        html += '</div>';
+        html += '</div>';
+    });
+    
+    $('#qaList').html(html);
+}
+
+// 返回面试列表
+function goBack() {
+    window.location.href = '/tcms/interviewSession/list';
+}
+
+// 跳转到详情页
+function showQADetail(answerId) {
+    window.location.href = '/tcms/interviewSession/qaDetail?session_id=' + session_id + '&answer_id=' + answerId;
+}
+
+// 页面加载完成后执行
+$(function() {
+    loadSessionInfo();
+    loadQAList();
+    
+    // 获取字典标签函数
+    window.getDictLabel = function(value, type, defaultValue) {
+        // 如果值为空，返回默认值或空字符串
+        if (!value) {
+            return defaultValue || '';
+        }
+        
+        // 尝试从字典缓存中获取标签
+        var dictCache = window.dictCache || {};
+        if (!dictCache[type]) {
+            // 如果缓存中没有该类型的字典，则异步加载
+            $.ajax({
+                url: "${ctxPath!}/admin/dict/typeList",
+                type: "GET",
+                async: false, // 同步请求，确保数据加载完成
+                data: { type: type },
+                success: function(data) {
+                    dictCache[type] = data || [];
+                    window.dictCache = dictCache;
+                }
+            });
+        }
+        
+        // 从缓存中查找匹配的标签
+        var dictList = dictCache[type] || [];
+        for (var i = 0; i < dictList.length; i++) {
+            if (dictList[i].value === value) {
+                return dictList[i].label;
+            }
+        }
+        
+        // 如果找不到匹配的标签，返回默认值或原始值
+        return defaultValue || value;
+    };
+
+    // 预加载常用字典
+    window.dictCache = {};
+    var dictTypes = ['interview_position', 'interview_scenario', 'interview_status'];
+    
+    dictTypes.forEach(function(type) {
+        $.ajax({
+            url: "${ctxPath!}/admin/dict/typeList",
+            type: "GET",
+            data: { type: type },
+            success: function(data) {
+                window.dictCache[type] = data || [];
+            }
+        });
+    });
+    
+    // 重写loadSessionDetail函数，添加字典转换
+    var originalLoadSessionDetail = window.loadSessionDetail;
+    window.loadSessionDetail = function(sessionId) {
+        $.ajax({
+            url: '${ctxPath!}/tcms/interviewSession/detail/' + sessionId,
+            type: 'GET',
+            success: function(session) {
+                if (session) {
+                    // 应用字典翻译
+                    if (session.position) {
+                        session.position = window.getDictLabel(session.position, 'interview_position', session.position);
+                    }
+                    if (session.scenario) {
+                        session.scenario = window.getDictLabel(session.scenario, 'interview_scenario', session.scenario);
+                    }
+                    if (session.status) {
+                        session.status = window.getDictLabel(session.status, 'interview_status', session.status);
+                    }
+                    
+                    // 调用原始渲染逻辑
+                    renderSessionDetail(session);
+                } else {
+                    showErrorMessage('无法加载面试详情');
+                }
+            },
+            error: function(xhr) {
+                showErrorMessage('加载面试详情失败: ' + xhr.statusText);
+            }
+        });
+    };
+});
+</script>
+</body>
+</html>

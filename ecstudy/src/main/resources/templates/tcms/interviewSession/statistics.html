@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<title>面试统计分析</title>
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/bootstrap-select/css/bootstrap-select.min.css">
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<link href="${request.contextPath}/static/min/css/supershopui.common.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-default.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-attached.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-growl.css">
+<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+<link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+<!-- 引入Chart.js库 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    html,body{height:100%;}
+    .chart-container {
+        height: 300px;
+        margin-bottom: 30px;
+    }
+    .stat-card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .stat-number {
+        font-size: 28px;
+        font-weight: bold;
+        color: #3c8dbc;
+    }
+    .stat-label {
+        font-size: 16px;
+        color: #777;
+    }
+    .trend-up {
+        color: #00a65a;
+    }
+    .trend-down {
+        color: #dd4b39;
+    }
+    .filter-section {
+        background: #f5f7fa;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255,255,255,0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(to right, #3c8dbc 10%, rgba(255, 255, 255, 0) 42%);
+        position: relative;
+        text-indent: -9999em;
+        -webkit-animation: none;
+        animation: none;
+    }
+    .loading-spinner:before {
+        width: 50%;
+        height: 50%;
+        background: #3c8dbc;
+        border-radius: 100% 0 0 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        content: '';
+    }
+    .loading-spinner:after {
+        background: white;
+        width: 75%;
+        height: 75%;
+        border-radius: 50%;
+        content: '';
+        margin: auto;
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+    }
+    .no-data-message {
+        text-align: center;
+        padding: 50px;
+        color: #999;
+        font-size: 18px;
+    }
+</style>
+</head>
+<body>
+<!-- 加载状态指示器 -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+</div>
+
+<section class="content" style="background-color:#F3F7FA;">
+    <div class="content-title">
+        <div class="panel-url">
+            <span><a href="javascript:toDashboard()">首页</a><span class="separator">/</span></span>
+            <span>面试管理<span class="separator">/</span></span>
+            <span>统计分析</span>
+        </div>
+    </div>
+    
+    <!-- 筛选条件 -->
+    <div class="filter-section">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>日期范围</label>
+                    <select class="form-control" id="dateRange">
+                        <option value="7">最近7天</option>
+                        <option value="30">最近30天</option>
+                        <option value="90">最近90天</option>
+                        <option value="365">最近一年</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>题目类型</label>
+                    <select class="form-control" id="questionType">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>场景</label>
+                    <select class="form-control" id="scenario">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>难度</label>
+                    <select class="form-control" id="difficulty">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" id="applyFilter">应用筛选</button>
+    </div>
+    
+    <!-- 数据概览 -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="totalInterviews">0</div>
+                <div class="stat-label">总面试场次</div>
+                <div class="trend-up">+<span id="interviewTrend">0</span>%</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="avgScore">0</div>
+                <div class="stat-label">平均得分</div>
+                <div class="trend-up">+<span id="scoreTrend">0</span>%</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="totalQuestions">0</div>
+                <div class="stat-label">题库总数</div>
+                <div class="trend-up">+<span id="questionTrend">0</span>%</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-number" id="activeUsers">0</div>
+                <div class="stat-label">活跃用户数</div>
+                <div class="trend-up">+<span id="userTrend">0</span>%</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图表区域 -->
+    <div class="row">
+        <!-- 面试得分趋势 -->
+        <div class="col-md-6">
+            <div class="stat-card">
+                <h4>面试得分趋势</h4>
+                <div class="chart-container">
+                    <canvas id="scoreChart"></canvas>
+                    <div id="scoreChartNoData" class="no-data-message" style="display:none;">暂无数据</div>
+                </div>
+            </div>
+        </div>
+        <!-- 能力分布雷达图 -->
+        <div class="col-md-6">
+            <div class="stat-card">
+                <h4>能力分布</h4>
+                <div class="chart-container">
+                    <canvas id="abilityChart"></canvas>
+                    <div id="abilityChartNoData" class="no-data-message" style="display:none;">暂无数据</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- 题目使用频率 -->
+        <div class="col-md-6">
+            <div class="stat-card">
+                <h4>题目使用频率 TOP 10</h4>
+                <div class="chart-container">
+                    <canvas id="questionUsageChart"></canvas>
+                    <div id="questionUsageChartNoData" class="no-data-message" style="display:none;">暂无数据</div>
+                </div>
+            </div>
+        </div>
+        <!-- 答题质量分布 -->
+        <div class="col-md-6">
+            <div class="stat-card">
+                <h4>答题质量分布</h4>
+                <div class="chart-container">
+                    <canvas id="qualityChart"></canvas>
+                    <div id="qualityChartNoData" class="no-data-message" style="display:none;">暂无数据</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- 题目难度与得分关系 -->
+        <div class="col-md-12">
+            <div class="stat-card">
+                <h4>题目难度与平均得分关系</h4>
+                <div class="chart-container">
+                    <canvas id="difficultyScoreChart"></canvas>
+                    <div id="difficultyScoreChartNoData" class="no-data-message" style="display:none;">暂无数据</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+<script src="${request.contextPath}/static/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+
+<script>
+// 图表实例存储
+var chartInstances = {};
+
+$(function() {
+    // 加载筛选下拉框选项
+    loadFilterOptions();
+    
+    // 加载初始数据
+    loadStatistics();
+    
+    // 绑定筛选按钮事件
+    $('#applyFilter').on('click', function() {
+        // 显示加载中
+        showLoading();
+        loadStatistics();
+    });
+    
+    // 初始设置加载指示器动画
+    setupLoadingIndicator();
+});
+
+function setupLoadingIndicator() {
+    // 使用CSS和jQuery实现简单的加载动画
+    var $spinner = $('.loading-spinner');
+    var rotation = 0;
+    
+    // 创建旋转动画的定时器
+    window.loadingTimer = setInterval(function() {
+        rotation += 10;
+        $spinner.css('transform', 'rotate(' + rotation + 'deg)');
+    }, 50);
+    
+    // 初始隐藏加载指示器
+    hideLoading();
+}
+
+function showLoading() {
+    $('#loadingOverlay').show();
+}
+
+function hideLoading() {
+    $('#loadingOverlay').hide();
+}
+
+function loadFilterOptions() {
+    // 加载题目类型选项
+    $.get('/admin/dict/typeList?type=type', function(res) {
+        var $select = $('#questionType');
+        if (res && Array.isArray(res)) {
+            res.forEach(function(item) {
+                $select.append('<option value="'+item.value+'">'+item.label+'</option>');
+            });
+        }
+    }).fail(function(xhr) {
+        console.error("加载题目类型失败:", xhr.responseText);
+    });
+    
+    // 加载场景选项
+    $.get('/admin/dict/typeList?type=scenario', function(res) {
+        var $select = $('#scenario');
+        if (res && Array.isArray(res)) {
+            res.forEach(function(item) {
+                $select.append('<option value="'+item.value+'">'+item.label+'</option>');
+            });
+        }
+    }).fail(function(xhr) {
+        console.error("加载场景选项失败:", xhr.responseText);
+    });
+    
+    // 加载难度选项
+    $.get('/admin/dict/typeList?type=difficulty', function(res) {
+        var $select = $('#difficulty');
+        if (res && Array.isArray(res)) {
+            res.forEach(function(item) {
+                $select.append('<option value="'+item.value+'">'+item.label+'</option>');
+            });
+        }
+    }).fail(function(xhr) {
+        console.error("加载难度选项失败:", xhr.responseText);
+    });
+}
+
+function loadStatistics() {
+    // 显示加载中
+    showLoading();
+    
+    // 获取筛选条件
+    var filter = {
+        dateRange: $('#dateRange').val(),
+        questionType: $('#questionType').val(),
+        scenario: $('#scenario').val(),
+        difficulty: $('#difficulty').val()
+    };
+    
+    // 加载统计数据
+    $.ajax({
+        url: '/tcms/interviewStats/overview',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(filter),
+        success: function(res) {
+            // 隐藏加载中
+            hideLoading();
+            
+            try {
+                // 处理返回的数据可能是字符串的情况
+                if (typeof res === 'string') {
+                    try {
+                        res = JSON.parse(res);
+                    } catch (e) {
+                        console.error("解析JSON字符串失败:", e);
+                    }
+                }
+                
+                console.log("接收到的数据:", res); // 添加日志，方便调试
+                
+                // 注意：后端返回的code可能是数字或字符串，需要做兼容处理
+                if ((res.code === 0 || res.code === "0") && res.data) {
+                    updateStatCards(res.data);
+                    renderCharts(res.data);
+                } else {
+                    console.error("获取统计数据失败，返回数据:", res);
+                    // 显示错误提示
+                    alert(res.msg || '获取统计数据失败，请稍后重试');
+                    
+                    // 数据加载失败时显示无数据提示
+                    showNoDataMessages();
+                }
+            } catch (error) {
+                console.error("处理返回数据时出错:", error, "原始数据:", res);
+                alert('处理数据时出错: ' + error.message);
+                showNoDataMessages();
+            }
+        },
+        error: function(xhr, status, error) {
+            // 隐藏加载中
+            hideLoading();
+            
+            console.error("请求失败:", xhr.responseText || error);
+            alert('网络异常，请重试: ' + (xhr.responseText || error));
+            
+            // 数据加载失败时显示无数据提示
+            showNoDataMessages();
+        }
+    });
+}
+
+function showNoDataMessages() {
+    // 显示所有图表的无数据提示
+    $('#scoreChartNoData').show();
+    $('#abilityChartNoData').show();
+    $('#questionUsageChartNoData').show();
+    $('#qualityChartNoData').show();
+    $('#difficultyScoreChartNoData').show();
+    
+    // 隐藏所有图表
+    $('#scoreChart').hide();
+    $('#abilityChart').hide();
+    $('#questionUsageChart').hide();
+    $('#qualityChart').hide();
+    $('#difficultyScoreChart').hide();
+}
+
+function hideNoDataMessages() {
+    // 隐藏所有无数据提示
+    $('#scoreChartNoData').hide();
+    $('#abilityChartNoData').hide();
+    $('#questionUsageChartNoData').hide();
+    $('#qualityChartNoData').hide();
+    $('#difficultyScoreChartNoData').hide();
+    
+    // 显示所有图表
+    $('#scoreChart').show();
+    $('#abilityChart').show();
+    $('#questionUsageChart').show();
+    $('#qualityChart').show();
+    $('#difficultyScoreChart').show();
+}
+
+function updateStatCards(data) {
+    try {
+        // 确保所有数据都有默认值，并转换为正确的类型
+        // 更新数据卡片
+        $('#totalInterviews').text(parseInt(data.totalInterviews || 0, 10));
+        $('#avgScore').text(parseFloat(data.avgScore || 0).toFixed(1));
+        $('#totalQuestions').text(parseInt(data.totalQuestions || 0, 10));
+        $('#activeUsers').text(parseInt(data.activeUsers || 0, 10));
+        
+        // 更新趋势百分比
+        var interviewTrend = parseInt(data.interviewTrend || 0, 10);
+        var questionTrend = parseInt(data.questionTrend || 0, 10);
+        var userTrend = parseInt(data.userTrend || 0, 10);
+        
+        // scoreTrend可能是对象，也可能是数字，需要特殊处理
+        var scoreTrend = 0;
+        if (typeof data.scoreTrend === 'object' && data.scoreTrend !== null) {
+            // 如果是对象，使用单独的趋势数据
+            scoreTrend = 0; // 默认值
+        } else {
+            // 如果是数字，直接使用
+            scoreTrend = parseInt(data.scoreTrend || 0, 10);
+        }
+        
+        $('#interviewTrend').text(interviewTrend);
+        $('#scoreTrend').text(scoreTrend);
+        $('#questionTrend').text(questionTrend);
+        $('#userTrend').text(userTrend);
+        
+        // 设置趋势颜色
+        setTrendColor('#interviewTrend', interviewTrend);
+        setTrendColor('#scoreTrend', scoreTrend);
+        setTrendColor('#questionTrend', questionTrend);
+        setTrendColor('#userTrend', userTrend);
+    } catch (error) {
+        console.error("更新数据卡片时出错:", error, "数据:", data);
+    }
+}
+
+function setTrendColor(selector, value) {
+    var parent = $(selector).parent();
+    if (value > 0) {
+        parent.removeClass('trend-down').addClass('trend-up');
+        parent.html('+' + value + '%');
+    } else {
+        parent.removeClass('trend-up').addClass('trend-down');
+        parent.html(value + '%');
+    }
+}
+
+function renderCharts(data) {
+    try {
+        // 确保有数据时隐藏无数据提示
+        hideNoDataMessages();
+        
+        // 面试得分趋势图
+        if (data.scoreTrend) {
+            // 如果scoreTrend是对象（有labels和values属性），直接使用
+            if (typeof data.scoreTrend === 'object' && data.scoreTrend.labels && data.scoreTrend.values) {
+                renderScoreChart(data.scoreTrend);
+            } else {
+                // 否则构造一个简单的趋势数据
+                const defaultTrend = {
+                    labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                    values: [0, 0, 0, 0, 0, parseFloat(data.avgScore || 0)]
+                };
+                renderScoreChart(defaultTrend);
+                console.warn("使用默认趋势数据代替缺失的scoreTrend");
+            }
+        } else {
+            console.warn("缺少scoreTrend数据");
+            $('#scoreChart').hide();
+            $('#scoreChartNoData').show();
+        }
+        
+        // 能力分布雷达图
+        if (data.abilityDistribution) {
+            renderAbilityChart(data.abilityDistribution);
+        } else {
+            console.warn("缺少abilityDistribution数据");
+            $('#abilityChart').hide();
+            $('#abilityChartNoData').show();
+        }
+        
+        // 题目使用频率图
+        if (data.questionUsage) {
+            renderQuestionUsageChart(data.questionUsage);
+        } else {
+            console.warn("缺少questionUsage数据");
+            $('#questionUsageChart').hide();
+            $('#questionUsageChartNoData').show();
+        }
+        
+        // 答题质量分布图
+        if (data.qualityDistribution) {
+            renderQualityChart(data.qualityDistribution);
+        } else {
+            console.warn("缺少qualityDistribution数据");
+            $('#qualityChart').hide();
+            $('#qualityChartNoData').show();
+        }
+        
+        // 题目难度与得分关系图
+        if (data.difficultyScoreRelation) {
+            renderDifficultyScoreChart(data.difficultyScoreRelation);
+        } else {
+            console.warn("缺少difficultyScoreRelation数据");
+            $('#difficultyScoreChart').hide();
+            $('#difficultyScoreChartNoData').show();
+        }
+    } catch (error) {
+        console.error("渲染图表时出错:", error);
+        showNoDataMessages();
+    }
+}
+
+function renderScoreChart(data) {
+    // 检查数据有效性
+    if (!data || !data.labels || !data.values || data.labels.length === 0) {
+        $('#scoreChart').hide();
+        $('#scoreChartNoData').show();
+        return;
+    }
+    
+    $('#scoreChart').show();
+    $('#scoreChartNoData').hide();
+    
+    // 清除旧图表
+    if (chartInstances.scoreChart) {
+        chartInstances.scoreChart.destroy();
+    }
+    
+    // 确保values是数字数组
+    const numericValues = data.values.map(val => {
+        // 处理可能的字符串转换为数字
+        if (typeof val === 'string') {
+            return parseFloat(val) || 0;
+        }
+        return val || 0;
+    });
+    
+    // 检查是否有非零数据，如果全部为零且有平均分，则使用平均分
+    const allZeros = numericValues.every(val => val === 0);
+    const avgScore = parseFloat($('#avgScore').text());
+    
+    if (allZeros && avgScore > 0 && data.labels.length > 0) {
+        // 如果全是0，但有平均分，将最新月份(最后一个)设为平均分
+        console.log("图表数据全为0，设置最新月份得分为平均分:", avgScore);
+        const lastIndex = numericValues.length - 1;
+        numericValues[lastIndex] = avgScore;
+    }
+    
+    console.log("最终图表数据:", {labels: data.labels, values: numericValues});
+    
+    // 创建面试得分趋势图
+    var ctx = document.getElementById('scoreChart').getContext('2d');
+    chartInstances.scoreChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels || ['1月', '2月', '3月', '4月', '5月', '6月', '7月'],
+            datasets: [{
+                label: '平均得分',
+                data: numericValues,
+                borderColor: '#3c8dbc',
+                backgroundColor: 'rgba(60, 141, 188, 0.1)',
+                borderWidth: 2,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+}
+
+function renderAbilityChart(data) {
+    // 检查数据有效性
+    if (!data || !data.labels || !data.values || data.labels.length === 0) {
+        $('#abilityChart').hide();
+        $('#abilityChartNoData').show();
+        return;
+    }
+    
+    $('#abilityChart').show();
+    $('#abilityChartNoData').hide();
+    
+    // 清除旧图表
+    if (chartInstances.abilityChart) {
+        chartInstances.abilityChart.destroy();
+    }
+    
+    // 确保values是数字数组
+    const numericValues = data.values.map(val => {
+        // 处理可能的字符串转换为数字
+        if (typeof val === 'string') {
+            return parseFloat(val) || 0;
+        }
+        return val || 0;
+    });
+    
+    // 重新组织标签和数据，确保能力名称显示正确
+    const abilityLabels = data.labels.map(label => {
+        // 缩短标签显示，但保留完整含义
+        if (label === "专业知识水平") return "专业知识";
+        if (label === "技能匹配度") return "技能匹配";
+        if (label === "语言表达能力") return "语言表达";
+        if (label === "逻辑思维能力") return "逻辑思维";
+        if (label === "创新能力") return "创新能力";
+        if (label === "应变抗压能力") return "抗压能力";
+        return label;
+    });
+    
+    // 创建能力分布雷达图
+    var ctx = document.getElementById('abilityChart').getContext('2d');
+    chartInstances.abilityChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: abilityLabels,
+            datasets: [{
+                label: '平均能力分布',
+                data: numericValues,
+                backgroundColor: 'rgba(60, 141, 188, 0.2)',
+                borderColor: '#3c8dbc',
+                borderWidth: 2,
+                pointBackgroundColor: '#3c8dbc'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: {
+                        display: true
+                    },
+                    suggestedMin: 0,
+                    suggestedMax: 100
+                }
+            }
+        }
+    });
+}
+
+function renderQuestionUsageChart(data) {
+    // 检查数据有效性
+    if (!data || !data.labels || !data.values || data.labels.length === 0) {
+        $('#questionUsageChart').hide();
+        $('#questionUsageChartNoData').show();
+        return;
+    }
+    
+    $('#questionUsageChart').show();
+    $('#questionUsageChartNoData').hide();
+    
+    // 清除旧图表
+    if (chartInstances.questionUsageChart) {
+        chartInstances.questionUsageChart.destroy();
+    }
+    
+    // 确保values是数字数组
+    const numericValues = data.values.map(val => {
+        // 处理可能的字符串转换为数字
+        if (typeof val === 'string') {
+            return parseInt(val, 10) || 0;
+        }
+        return val || 0;
+    });
+    
+    // 创建题目使用频率图
+    var ctx = document.getElementById('questionUsageChart').getContext('2d');
+    chartInstances.questionUsageChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: data.labels || ['题目1', '题目2', '题目3', '题目4', '题目5', '题目6', '题目7', '题目8', '题目9', '题目10'],
+            datasets: [{
+                label: '使用次数',
+                data: numericValues,
+                backgroundColor: 'rgba(60, 141, 188, 0.7)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function renderQualityChart(data) {
+    // 检查数据有效性
+    if (!data || !data.labels || !data.values || data.labels.length === 0) {
+        $('#qualityChart').hide();
+        $('#qualityChartNoData').show();
+        return;
+    }
+    
+    $('#qualityChart').show();
+    $('#qualityChartNoData').hide();
+    
+    // 清除旧图表
+    if (chartInstances.qualityChart) {
+        chartInstances.qualityChart.destroy();
+    }
+    
+    // 确保values是数字数组
+    const numericValues = data.values.map(val => {
+        // 处理可能的字符串转换为数字
+        if (typeof val === 'string') {
+            return parseInt(val, 10) || 0;
+        }
+        return val || 0;
+    });
+    
+    // 创建答题质量分布图
+    var ctx = document.getElementById('qualityChart').getContext('2d');
+    chartInstances.qualityChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: data.labels || ['优秀(80-100)', '良好(60-79)', '中等(40-59)', '不足(0-39)'],
+            datasets: [{
+                data: numericValues,
+                backgroundColor: [
+                    '#00a65a',
+                    '#3c8dbc',
+                    '#f39c12',
+                    '#dd4b39'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+function renderDifficultyScoreChart(data) {
+    // 检查数据有效性
+    if (!data || !data.labels || !data.values || data.labels.length === 0) {
+        $('#difficultyScoreChart').hide();
+        $('#difficultyScoreChartNoData').show();
+        return;
+    }
+    
+    $('#difficultyScoreChart').show();
+    $('#difficultyScoreChartNoData').hide();
+    
+    // 清除旧图表
+    if (chartInstances.difficultyScoreChart) {
+        chartInstances.difficultyScoreChart.destroy();
+    }
+    
+    // 确保values是数字数组
+    const numericValues = data.values.map(val => {
+        // 处理可能的字符串转换为数字
+        if (typeof val === 'string') {
+            return parseFloat(val) || 0;
+        }
+        return val || 0;
+    });
+    
+    // 创建题目难度与得分关系图
+    var ctx = document.getElementById('difficultyScoreChart').getContext('2d');
+    chartInstances.difficultyScoreChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels || ['简单', '中等', '较难', '困难', '专家'],
+            datasets: [{
+                label: '平均得分',
+                data: numericValues,
+                borderColor: '#3c8dbc',
+                backgroundColor: 'rgba(60, 141, 188, 0.1)',
+                borderWidth: 2,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+}
+</script>
+</body>
+</html> 

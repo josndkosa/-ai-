@@ -1,0 +1,77 @@
+server:
+  port: 8081
+  address: 0.0.0.0
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/cyc?useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true&useSSL=false&autoReconnect=true&serverTimezone=UTC
+    username: root
+    password: root
+    type: com.alibaba.druid.pool.DruidDataSource  # 指定使用Druid连接池
+
+    # Druid连接池配置
+    druid:
+      initial-size: 5           # 初始化连接数
+      min-idle: 5               # 最小空闲连接数
+      max-active: 20            # 最大活动连接数
+      max-wait: 60000           # 获取连接时的最大等待时间(毫秒)
+      time-between-eviction-runs-millis: 60000  # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接
+      min-evictable-idle-time-millis: 300000   # 配置一个连接在池中最小生存的时间
+      validation-query: SELECT 1 FROM DUAL
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true            # 打开PSCache
+      max-pool-prepared-statement-per-connection-size: 20
+      filters: stat,wall,log4j2                 # 配置监控统计拦截的filters
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000  # 合并SQL统计，慢SQL记录(毫秒)
+
+      # 配置监控统计页面
+      stat-view-servlet:
+        enabled: true
+        reset-enable: true
+        login-username: admin       # 监控页面登录用户名
+        login-password: admin123    # 监控页面登录密码
+        allow: 127.0.0.1            # 允许访问的IP
+        # deny: 192.168.1.100       # 拒绝访问的IP
+
+      web-stat-filter:
+        enabled: true
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"  # 排除的URL
+  data:
+    redis:
+      host: localhost    # Redis服务器地址
+      port: 6379       # Redis服务器端口
+      password:       # Redis密码（如果有）
+      timeout: 3000ms  # 连接超时时间
+      database: 0      # 使用的数据库索引
+      lettuce:
+        pool:
+          max-active: 8   # 连接池最大连接数（使用负值表示没有限制）
+          max-wait: -1ms  # 连接池最大阻塞等待时间（使用负值表示没有限制）
+          max-idle: 8     # 连接池中的最大空闲连接
+          min-idle: 0     # 连接池中的最小空闲连接
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml  # mapper.xml文件位置
+  type-aliases-package: com.ecstudy.modules.*.entity  # 实体类包路径
+  configuration:
+    map-underscore-to-camel-case: true      # 开启驼峰命名转换
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 打印SQL日志
+
+cache:
+  type: jcache
+  jcache:
+    config: classpath:ehcache.xml
+    
+beetl:
+  templatesPath: templates/
+
+logging:
+  level:
+    root: INFO
+    com.ecstudy: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE

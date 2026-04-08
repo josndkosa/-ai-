@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="" name="description" />
+<meta content="" name="author" />
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+<!-- Font Awesome -->
+<link
+	href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css"
+	rel="stylesheet" />
+<!-- Theme style -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/css/style.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/plugins/jquery.skippr/css/jquery.skippr.css">	
+<style>
+	.skippr-nav-element:hover, .skippr-nav-element-active{
+		/* background-color: rgba(255,255,255,1); */
+		background-color: rgba(1,105,175,1);
+	}
+	.skippr-nav-element{
+		background-color: rgba(1,105,175,0.5);
+	}
+	.skippr-next,.skippr-previous {
+		opacity:0.4;
+	}
+</style>
+</head>
+<body>
+	<div id="container" >
+		<div id="skippr" style="width:90%;margin-left: 5%;height:450px;line-height:450px;margin-top: 25px;">
+		</div>
+	</div>
+</body>
+</html>
+
+<script
+	src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script
+	src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+
+<script type="text/javascript"
+	src="${request.contextPath}/static/js/common.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+<script src="${request.contextPath}/static/js/script.js"></script>
+<script src="${request.contextPath}/static/plugins/jquery.skippr/js/jquery.skippr.min.js"></script>
+<script type="text/javascript">
+	var imgs = '${imgs}';
+	if(imgs){
+		var imgstr = imgs.split(";");
+		var html = '';
+		for (var i = 0; i < imgstr.length; i++) {
+			if(imgstr[i] && imgstr[i] != ""){
+				html += '<div style="text-align: center;">';
+				html += '<img style="max-width: 100%;max-height: 450px;" src="'+config.imageUrl + imgstr[i]+'"/>';
+				html += '</div>';
+			}
+		}
+		$("#skippr").html(html);
+		$('#skippr').skippr({
+			transition: 'fade',
+			navType:'bubble'
+		});
+	}
+</script>

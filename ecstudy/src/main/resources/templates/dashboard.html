@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>AI面试评测系统 - 管理控制台</title>
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+
+    <!-- Bootstrap 3.3.6 -->
+    <link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css" rel="stylesheet" />
+    <!-- Theme style -->
+    <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+    <!-- <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css"> -->
+    <link href="${request.contextPath}/static/min/css/supershopui.common.min.css" rel="stylesheet" />
+    <!-- Morris chart -->
+    <link rel="stylesheet" href="${request.contextPath}/static/plugins/morris/morris.css">
+    <!-- Date Picker -->
+    <link rel="stylesheet" href="${request.contextPath}/static/plugins/datepicker/datepicker3.css">
+    <!-- layui css -->
+    <link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+    <link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+        }
+        .dashboard-container {
+            padding: 20px;
+        }
+        .welcome-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .welcome-greeting {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .welcome-date {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .welcome-stats {
+            display: flex;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 15px;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            margin-right: 15px;
+            margin-bottom: 10px;
+        }
+        .stat-item:last-child {
+            margin-right: 0;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border: none;
+        }
+        .card-header {
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid #eaedf2;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-header .header-icon {
+            margin-right: 8px;
+            color: #5b8ff9;
+        }
+        .card-header .header-actions a {
+            color: #666;
+            font-size: 14px;
+            text-decoration: none;
+        }
+        .card-body {
+            padding: 20px;
+        }
+        .chart-container {
+            height: 350px;
+            width: 100%;
+        }
+        .table-responsive {
+            margin-top: 10px;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #555;
+        }
+        .table td {
+            vertical-align: middle;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-success {
+            background-color: #e6f7ee;
+            color: #27ae60;
+        }
+        .status-warning {
+            background-color: #fef5e5;
+            color: #f39c12;
+        }
+        .status-danger {
+            background-color: #fdeeee;
+            color: #e74c3c;
+        }
+        .performance-indicator {
+            display: flex;
+            align-items: center;
+            background: #f9fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .indicator-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 18px;
+        }
+        .green-bg {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+        .blue-bg {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+        .orange-bg {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+        .indicator-content {
+            flex: 1;
+        }
+        .indicator-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .indicator-value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .progress {
+            height: 6px;
+            margin-top: 5px;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .action-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #eaedf2;
+        }
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .action-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        .action-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .action-desc {
+            font-size: 13px;
+            color: #777;
+   		}
+    </style>
+</head>
+<body>
+
+    <section class="content" style="background-color:#F3F7FA;">
+        <div class="dashboard-container">
+            <!-- 欢迎区块 -->
+            <div class="welcome-section">
+                <div class="welcome-header">
+                    <div class="welcome-greeting">欢迎回来，管理员</div>
+                    <div class="welcome-date" id="currentDateTime"></div>
+                </div>
+                <div class="welcome-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalSessions">--</div>
+                        <div class="stat-label">总面试场次</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="activeUsers">--</div>
+                        <div class="stat-label">活跃用户</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalAnswers">--</div>
+                        <div class="stat-label">总回答数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgScore">--</div>
+                        <div class="stat-label">平均得分</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- 面试趋势图表 -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <span><i class="fa fa-line-chart header-icon"></i>面试趋势分析</span>
+                            <div class="header-actions">
+                                <a href="#" class="change-range" data-range="week">本周</a> |
+                                <a href="#" class="change-range" data-range="month">本月</a> |
+                                <a href="#" class="change-range" data-range="year">全年</a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="interview-trend-chart" class="chart-container"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 最近面试会话 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span><i class="fa fa-history header-icon"></i>最近面试会话</span>
+                            <div class="header-actions">
+                                <a href="#" class="view-all">查看全部</a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>用户名</th>
+                                            <th>面试类型</th>
+                                            <th>时间</th>
+                                            <th>题目数</th>
+                                            <th>平均分</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-sessions">
+                                        <tr>
+                                            <td>李明</td>
+                                            <td>英语面试</td>
+                                            <td>2023-05-12 14:30</td>
+                                            <td>12</td>
+                                            <td>86.5</td>
+                                            <td><span class="status-pill status-success">已完成</span></td>
+                                            <td><a href="#" class="btn btn-sm btn-primary">查看</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>王婷</td>
+                                            <td>求职面试</td>
+                                            <td>2023-05-11 10:15</td>
+                                            <td>8</td>
+                                            <td>92.0</td>
+                                            <td><span class="status-pill status-success">已完成</span></td>
+                                            <td><a href="#" class="btn btn-sm btn-primary">查看</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>张强</td>
+                                            <td>技术面试</td>
+                                            <td>2023-05-10 16:45</td>
+                                            <td>10</td>
+                                            <td>78.5</td>
+                                            <td><span class="status-pill status-warning">进行中</span></td>
+                                            <td><a href="#" class="btn btn-sm btn-primary">查看</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>赵阳</td>
+                                            <td>面试训练</td>
+                                            <td>2023-05-10 09:20</td>
+                                            <td>15</td>
+                                            <td>--</td>
+                                            <td><span class="status-pill status-danger">未完成</span></td>
+                                            <td><a href="#" class="btn btn-sm btn-primary">查看</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧栏 -->
+                <div class="col-lg-4">
+                    <!-- 系统性能指标 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span><i class="fa fa-tachometer header-icon"></i>系统性能指标</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="performance-indicator">
+                                <div class="indicator-icon green-bg">
+                                    <i class="fa fa-check"></i>
+                                </div>
+                                <div class="indicator-content">
+                                    <div class="indicator-title">系统运行状态</div>
+                                    <div class="indicator-value">正常</div>
+                                </div>
+                            </div>
+                            
+                            <div class="performance-indicator">
+                                <div class="indicator-icon blue-bg">
+                                    <i class="fa fa-clock-o"></i>
+                                </div>
+                                <div class="indicator-content">
+                                    <div class="indicator-title">平均响应时间</div>
+                                    <div class="indicator-value">0.8秒</div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="performance-indicator">
+                                <div class="indicator-icon orange-bg">
+                                    <i class="fa fa-server"></i>
+                                </div>
+                                <div class="indicator-content">
+                                    <div class="indicator-title">服务器负载</div>
+                                    <div class="indicator-value">45%</div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-warning" role="progressbar" style="width: 45%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 回答类型分布 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span><i class="fa fa-pie-chart header-icon"></i>回答类型分布</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="answer-distribution-chart" class="chart-container" style="height: 300px"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 快捷操作 -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fa fa-bolt header-icon"></i>快捷操作</span>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions">
+                        <div class="action-card">
+                            <div class="action-icon blue-bg">
+                                <i class="fa fa-calendar-plus-o"></i>
+                            </div>
+                            <div class="action-title">创建面试</div>
+                            <div class="action-desc">创建新的面试场景</div>
+                        </div>
+                        
+                        <div class="action-card">
+                            <div class="action-icon green-bg">
+                                <i class="fa fa-user-plus"></i>
+                            </div>
+                            <div class="action-title">添加用户</div>
+                            <div class="action-desc">创建新账号</div>
+                        </div>
+                        
+                        <div class="action-card">
+                            <div class="action-icon orange-bg">
+                                <i class="fa fa-question-circle"></i>
+                            </div>
+                            <div class="action-title">题库管理</div>
+                            <div class="action-desc">管理面试题库</div>
+                        </div>
+                        
+                        <div class="action-card">
+                            <div class="action-icon" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
+                                <i class="fa fa-bar-chart"></i>
+                            </div>
+                            <div class="action-title">数据报表</div>
+                            <div class="action-desc">生成分析报告</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- REQUIRED JS SCRIPTS -->
+    <!-- jQuery 2.2.3 -->
+    <script type="text/javascript" src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+    <!-- Bootstrap 3.3.6 -->
+    <script type="text/javascript" src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+	<script type="text/javascript" src="${request.contextPath}/static/plugins/datepicker/bootstrap-datepicker.js"></script>
+
+    <script type="text/javascript"
+		src="${request.contextPath}/static/plugins/echarts/echarts.common.min.js" ></script>
+	<script type="text/javascript"
+		src="${request.contextPath}/static/plugins/echarts/theme/shine.js" ></script>
+	<script type="text/javascript"
+		src="${request.contextPath}/static/plugins/echarts/theme/macarons.js" ></script>
+	<script type="text/javascript"
+		src="${request.contextPath}/static/plugins/countUp/countUp.js" ></script>	
+
+	<script type="text/javascript">
+        $(function(){
+            // 显示当前日期时间
+            function updateDateTime() {
+                var now = new Date();
+                var dateStr = now.getFullYear() + '年' + 
+                            (now.getMonth() + 1).toString().padStart(2, '0') + '月' + 
+                            now.getDate().toString().padStart(2, '0') + '日 ' + 
+                            now.getHours().toString().padStart(2, '0') + ':' + 
+                            now.getMinutes().toString().padStart(2, '0');
+                $('#currentDateTime').text(dateStr);
+            }
+            
+            updateDateTime();
+            setInterval(updateDateTime, 60000); // 每分钟更新一次
+            
+            // 加载真实数据
+            loadDashboardData();
+            
+            // 响应窗口大小变化
+            window.addEventListener('resize', function() {
+                if (window.trendChart) {
+                    window.trendChart.resize();
+                }
+                if (window.distributionChart) {
+                    window.distributionChart.resize();
+                }
+            });
+            
+            // 注册事件处理
+            $('.change-range').click(function(e) {
+                e.preventDefault();
+                var range = $(this).data('range');
+                // 根据选择的时间范围重新加载数据
+                loadDashboardData(range);
+            });
+            
+            $('.quick-actions .action-card').click(function() {
+                var action = $(this).find('.action-title').text();
+                handleQuickAction(action);
+            });
+        });
+        
+        // 处理快捷操作的点击事件
+        function handleQuickAction(action) {
+            switch(action) {
+                case '创建面试':
+                    window.location.href = '${ctxPath!}/tcms/interviewSession/list';
+                    break;
+                case '添加用户':
+                    window.location.href = '${ctxPath!}/tcms/student';
+                    break;
+                case '题库管理':
+                    window.location.href = '${ctxPath!}/tcms/interviewQuestion/list';
+                    break;
+                case '数据报表':
+                    window.location.href = '${ctxPath!}/tcms/interviewStats/page';
+                    break;
+                default:
+                    console.log('点击了快捷操作：', action);
+            }
+        }
+        
+        // 加载仪表板数据
+        function loadDashboardData(dateRange) {
+            // 默认时间范围为30天
+            dateRange = dateRange || 30;
+            
+            // 显示加载中状态
+            showLoadingState();
+            
+            // 准备请求参数
+            var requestData = {
+                dateRange: dateRange,
+                includeSessions: true, // 添加这个参数告诉后端返回会话数据
+                includeSystemPerformance: true // 添加这个参数请求系统性能数据
+            };
+            
+            // 调用统计API获取数据
+            $.ajax({
+                url: '${ctxPath!}/tcms/interviewStats/overview',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(requestData),
+                success: function(response) {
+                    // 隐藏加载状态
+                    hideLoadingState();
+                    
+                    try {
+                        // 处理返回的数据可能是字符串的情况
+                        if (typeof response === 'string') {
+                            response = JSON.parse(response);
+                        }
+                        
+                        if (response.code === 0 || response.code === "0") {
+                            updateDashboardData(response.data);
+                            // 更新系统性能指标
+                            updateSystemPerformance(response.data);
+                        } else {
+                            console.error("获取统计数据失败", response);
+                            // 使用默认数据
+                            useDefaultData();
+                        }
+                    } catch (error) {
+                        console.error("处理数据时出错", error);
+                        // 使用默认数据
+                        useDefaultData();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // 隐藏加载状态
+                    hideLoadingState();
+                    console.error("请求失败", error);
+                    // 使用默认数据
+                    useDefaultData();
+                }
+            });
+        }
+        
+        // 显示加载中状态
+        function showLoadingState() {
+            // 可以添加加载指示器或其他视觉提示
+            $('#totalSessions').text('加载中...');
+            $('#activeUsers').text('加载中...');
+            $('#totalAnswers').text('加载中...');
+            $('#avgScore').text('加载中...');
+        }
+        
+        // 隐藏加载中状态
+        function hideLoadingState() {
+            // 移除加载指示器
+        }
+        
+        // 使用默认数据（当API请求失败时）
+        function useDefaultData() {
+            $('#totalSessions').text('--');
+            $('#activeUsers').text('--');
+            $('#totalAnswers').text('--');
+            $('#avgScore').text('--');
+            
+            // 清空会话列表，显示提示信息
+            var $tbody = $('#recent-sessions');
+            $tbody.empty();
+            $tbody.append('<tr><td colspan="7" style="text-align:center;">无法获取面试数据</td></tr>');
+            
+            renderDefaultCharts();
+        }
+        
+        // 更新仪表板数据
+        function updateDashboardData(data) {
+            // 更新统计卡片
+            $('#totalSessions').text(formatNumber(data.totalInterviews || 0));
+            $('#activeUsers').text(formatNumber(data.activeUsers || 0));
+            $('#totalAnswers').text(formatNumber(data.totalAnswers || data.totalQuestions || 0));
+            
+            // 修复：确保avgScore是数字类型
+            var avgScore = 0;
+            try {
+                // 尝试将avgScore转换为数字
+                avgScore = parseFloat(data.avgScore);
+                // 如果是NaN，则设为0
+                if (isNaN(avgScore)) {
+                    avgScore = 0;
+                }
+            } catch (e) {
+                console.warn("avgScore转换失败:", e);
+                avgScore = 0;
+            }
+            $('#avgScore').text(avgScore.toFixed(1));
+            
+            // 渲染趋势图表
+            renderTrendChart(data);
+            
+            // 渲染回答分布图表
+            renderDistributionChart(data);
+            
+            // 更新最近面试会话列表
+            updateRecentSessions(data);
+        }
+        
+        // 格式化数字，添加千位分隔符
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+        
+        // 渲染趋势图表
+        function renderTrendChart(data) {
+            // 获取或创建图表实例
+            if (!window.trendChart) {
+                window.trendChart = echarts.init(document.getElementById('interview-trend-chart'));
+            }
+            
+            // 准备图表数据
+            var xAxisData = [];
+            var interviewCounts = [];
+            var avgScores = [];
+            
+            // 如果有趋势数据，使用趋势数据
+            if (data.scoreTrend && typeof data.scoreTrend === 'object' && data.scoreTrend.labels) {
+                xAxisData = data.scoreTrend.labels;
+                avgScores = data.scoreTrend.values;
+            } else {
+                // 否则使用默认数据
+                xAxisData = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+                avgScores = [75, 80, 78, 82, 85, 88, 86];
+            }
+            
+            // 如果有面试次数趋势数据
+            if (data.interviewTrend && typeof data.interviewTrend === 'object' && data.interviewTrend.values) {
+                interviewCounts = data.interviewTrend.values;
+            } else {
+                // 否则使用默认数据
+                interviewCounts = [15, 20, 18, 25, 30, 35, 28];
+            }
+            
+            var option = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['面试次数', '平均分数'],
+                    right: 10,
+                    top: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: xAxisData
+                },
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: '次数',
+                        position: 'left'
+                    },
+                    {
+                        type: 'value',
+                        name: '分数',
+                        position: 'right',
+                        min: 50,
+                        max: 100
+                    }
+                ],
+                series: [
+                    {
+                        name: '面试次数',
+                        type: 'line',
+                        smooth: true,
+                        data: interviewCounts,
+                        itemStyle: {
+                            color: '#3498db'
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(52,152,219,0.5)' },
+                                { offset: 1, color: 'rgba(52,152,219,0.1)' }
+                            ])
+                        }
+                    },
+                    {
+                        name: '平均分数',
+                        type: 'line',
+                        yAxisIndex: 1,
+                        smooth: true,
+                        data: avgScores,
+                        itemStyle: {
+                            color: '#2ecc71'
+                        }
+                    }
+                ]
+            };
+            
+            window.trendChart.setOption(option);
+        }
+        
+        // 渲染回答分布图表
+        function renderDistributionChart(data) {
+            // 获取或创建图表实例
+            if (!window.distributionChart) {
+                window.distributionChart = echarts.init(document.getElementById('answer-distribution-chart'));
+            }
+            
+            // 准备图表数据
+            var chartData = [];
+            
+            // 如果有分布数据，使用分布数据
+            if (data.qualityDistribution && data.qualityDistribution.labels && data.qualityDistribution.values) {
+                for (var i = 0; i < data.qualityDistribution.labels.length; i++) {
+                    chartData.push({
+                        name: data.qualityDistribution.labels[i],
+                        value: data.qualityDistribution.values[i]
+                    });
+                }
+            } else {
+                // 否则使用默认数据
+                chartData = [
+                    { value: 35, name: '优秀', itemStyle: {color: '#2ecc71'} },
+                    { value: 45, name: '良好', itemStyle: {color: '#3498db'} },
+                    { value: 30, name: '一般', itemStyle: {color: '#f1c40f'} },
+                    { value: 20, name: '待提高', itemStyle: {color: '#e67e22'} },
+                    { value: 10, name: '不及格', itemStyle: {color: '#e74c3c'} }
+                ];
+            }
+            
+            var option = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c} ({d}%)'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 10,
+                    top: 'center',
+                    data: chartData.map(function(item) { return item.name; })
+                },
+                series: [
+                    {
+                        name: '回答分布',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['65%', '50%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderRadius: 10,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: false,
+                            position: 'center'
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: '16',
+                                fontWeight: 'bold'
+                            }
+                        },
+                        labelLine: {
+                            show: false
+                        },
+                        data: chartData
+                    }
+                ]
+            };
+            
+            window.distributionChart.setOption(option);
+        }
+        
+        // 更新最近面试会话列表
+        function updateRecentSessions(data) {
+            // 获取会话列表，如果数据中没有，则显示空数据
+            var sessions = [];
+            
+            // 检查是否有会话数据
+            if (data.recentSessions && Array.isArray(data.recentSessions)) {
+                sessions = data.recentSessions;
+            } else if (data.sessions && Array.isArray(data.sessions)) {
+                sessions = data.sessions.slice(0, 4); // 只取前4条
+            }
+            
+            // 清空现有数据
+            var $tbody = $('#recent-sessions');
+            $tbody.empty();
+            
+            // 如果没有会话数据，显示提示信息
+            if (sessions.length === 0) {
+                $tbody.append('<tr><td colspan="7" style="text-align:center;">暂无面试数据</td></tr>');
+                return;
+            }
+            
+            // 遍历会话数据，构建表格行
+            sessions.forEach(function(session) {
+                var statusClass = 'status-success';
+                if (session.status === '进行中') {
+                    statusClass = 'status-warning';
+                } else if (session.status === '未完成' || session.status === '已取消') {
+                    statusClass = 'status-danger';
+                }
+                
+                // 格式化时间
+                var sessionTime = session.startTime || session.createDate || '';
+                if (sessionTime && sessionTime.length > 16) {
+                    sessionTime = sessionTime.substring(0, 16);
+                }
+                
+                // 构建行HTML
+                var row = '<tr>' +
+                    '<td>' + (session.userName || '未知用户') + '</td>' +
+                    '<td>' + (session.position || session.scenario || '未分类') + '</td>' +
+                    '<td>' + sessionTime + '</td>' +
+                    '<td>' + (session.questionCount || '-') + '</td>' +
+                    '<td>' + (session.avgScore || '-') + '</td>' +
+                    '<td><span class="status-pill ' + statusClass + '">' + (session.status || '已完成') + '</span></td>' +
+                    '<td><a href="${ctxPath!}/tcms/interviewSession/detail?id=' + session.id + '" class="btn btn-sm btn-primary">查看</a></td>' +
+                    '</tr>';
+                
+                $tbody.append(row);
+            });
+        }
+        
+        // 渲染默认图表（当API请求失败时）
+        function renderDefaultCharts() {
+            // 渲染默认趋势图
+            if (!window.trendChart) {
+                window.trendChart = echarts.init(document.getElementById('interview-trend-chart'));
+            }
+            
+            var defaultTrendOption = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['面试次数', '平均分数'],
+                    right: 10,
+                    top: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+                },
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: '次数',
+                        position: 'left'
+                    },
+                    {
+                        type: 'value',
+                        name: '分数',
+                        position: 'right',
+                        min: 50,
+                        max: 100
+                    }
+                ],
+                series: [
+                    {
+                        name: '面试次数',
+                        type: 'line',
+                        smooth: true,
+                        data: [10, 15, 12, 18, 14, 22, 20],
+                        itemStyle: {
+                            color: '#3498db'
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(52,152,219,0.5)' },
+                                { offset: 1, color: 'rgba(52,152,219,0.1)' }
+                            ])
+                        }
+                    },
+                    {
+                        name: '平均分数',
+                        type: 'line',
+                        yAxisIndex: 1,
+                        smooth: true,
+                        data: [75, 78, 76, 80, 82, 85, 83],
+                        itemStyle: {
+                            color: '#2ecc71'
+                        }
+                    }
+                ]
+            };
+            
+            window.trendChart.setOption(defaultTrendOption);
+            
+            // 渲染默认分布图
+            if (!window.distributionChart) {
+                window.distributionChart = echarts.init(document.getElementById('answer-distribution-chart'));
+            }
+            
+            var defaultDistributionOption = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c} ({d}%)'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 10,
+                    top: 'center',
+                    data: ['优秀', '良好', '一般', '待提高', '不及格']
+                },
+                series: [
+                    {
+                        name: '回答分布',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['65%', '50%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderRadius: 10,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: false,
+                            position: 'center'
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: '16',
+                                fontWeight: 'bold'
+                            }
+                        },
+                        labelLine: {
+                            show: false
+                        },
+                        data: [
+                            { value: 35, name: '优秀', itemStyle: {color: '#2ecc71'} },
+                            { value: 45, name: '良好', itemStyle: {color: '#3498db'} },
+                            { value: 30, name: '一般', itemStyle: {color: '#f1c40f'} },
+                            { value: 20, name: '待提高', itemStyle: {color: '#e67e22'} },
+                            { value: 10, name: '不及格', itemStyle: {color: '#e74c3c'} }
+                        ]
+                    }
+                ]
+            };
+            
+            window.distributionChart.setOption(defaultDistributionOption);
+        }
+        
+        // 更新系统性能指标
+        function updateSystemPerformance(data) {
+            // 检查是否有系统性能数据
+            var systemPerformance = data.systemPerformance || {};
+            
+            // 1. 系统运行状态
+            var systemStatus = systemPerformance.status || 'normal';
+            var statusText = '正常';
+            var statusClass = 'green-bg';
+            
+            if (systemStatus === 'warning') {
+                statusText = '警告';
+                statusClass = 'orange-bg';
+            } else if (systemStatus === 'error') {
+                statusText = '异常';
+                statusClass = 'red-bg';
+            }
+            
+            // 更新状态文本和样式
+            $('.indicator-title:contains("系统运行状态")').next('.indicator-value').text(statusText);
+            $('.indicator-title:contains("系统运行状态")').parent().prev('.indicator-icon').removeClass('green-bg orange-bg red-bg').addClass(statusClass);
+            
+            // 2. 平均响应时间
+            var responseTime = systemPerformance.responseTime || 0.8;
+            try {
+                // 确保responseTime是数字类型
+                responseTime = parseFloat(responseTime);
+                if (isNaN(responseTime)) {
+                    responseTime = 0.8;
+                }
+            } catch (e) {
+                console.warn("responseTime转换失败:", e);
+                responseTime = 0.8;
+            }
+            var responseTimeText = responseTime.toFixed(1) + '秒';
+            var responseTimePercent = Math.min(Math.max(responseTime * 25, 10), 100); // 响应时间百分比(0.8秒对应25%)
+            
+            // 更新响应时间文本和进度条
+            $('.indicator-title:contains("平均响应时间")').next('.indicator-value').text(responseTimeText);
+            $('.indicator-title:contains("平均响应时间")').parent().find('.progress-bar').css('width', responseTimePercent + '%');
+            
+            // 3. 服务器负载
+            var serverLoad = systemPerformance.serverLoad || 45;
+            try {
+                // 确保serverLoad是数字类型
+                serverLoad = parseInt(serverLoad);
+                if (isNaN(serverLoad)) {
+                    serverLoad = 45;
+                }
+            } catch (e) {
+                console.warn("serverLoad转换失败:", e);
+                serverLoad = 45;
+            }
+            var serverLoadText = serverLoad + '%';
+            
+            // 更新服务器负载文本和进度条
+            $('.indicator-title:contains("服务器负载")').next('.indicator-value').text(serverLoadText);
+            $('.indicator-title:contains("服务器负载")').parent().find('.progress-bar').css('width', serverLoad + '%');
+            
+            // 设置定时刷新 - 每60秒更新一次系统性能指标
+            setTimeout(refreshSystemPerformance, 60000);
+        }
+        
+        // 刷新系统性能指标
+        function refreshSystemPerformance() {
+            $.ajax({
+                url: '${ctxPath!}/tcms/interviewStats/system',
+                type: 'GET',
+                success: function(response) {
+                    try {
+                        if (typeof response === 'string') {
+                            response = JSON.parse(response);
+                        }
+                        
+                        if (response.code === 0 || response.code === "0") {
+                            updateSystemPerformance(response.data);
+                        }
+                    } catch (error) {
+                        console.error("处理系统性能数据时出错", error);
+                        // 错误时使用随机变化的模拟数据，以显示动态效果
+                        updateSystemPerformance({
+                            systemPerformance: {
+                                status: Math.random() > 0.9 ? 'warning' : 'normal',
+                                responseTime: Math.random() * 1.5 + 0.5,
+                                serverLoad: Math.floor(Math.random() * 30) + 30
+                            }
+                        });
+                    }
+                },
+                error: function() {
+                    // 请求失败时，使用随机模拟数据
+                    updateSystemPerformance({
+                        systemPerformance: {
+                            status: Math.random() > 0.9 ? 'warning' : 'normal',
+                            responseTime: Math.random() * 1.5 + 0.5,
+                            serverLoad: Math.floor(Math.random() * 30) + 30
+                        }
+                    });
+                }
+            });
+        }
+	</script>
+</body>
+</html>

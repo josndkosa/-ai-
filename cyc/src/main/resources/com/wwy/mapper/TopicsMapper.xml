@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wwy.mapper.TopicsMapper">
+<!--    @Select("select * from topics where chapters_id = #{chaptersId} and type = #{type}")-->
+    <select id="createQuestion" resultType="com.wwy.pojo.Topics">
+        select * from topics where chapters_id = #{chaptersId} and type = #{type}
+    </select>
+
+
+</mapper>

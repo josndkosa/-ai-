@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="" name="description" />
+<meta content="" name="author" />
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/bootstrap-select/css/bootstrap-select.min.css">
+<!-- 滚动条 -->	
+<!-- Theme style -->
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<link href="${request.contextPath}/static/min/css/supershopui.common.min.css" rel="stylesheet" />
+<!--  notification -->
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-default.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-attached.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-growl.css">
+<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+<link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+
+<style>
+	html,body{
+		height:100%;
+	}
+	/* 表格 */
+	.dataTables_scrollBody{
+		overflow: inherit !important;
+	}
+</style>
+</head>
+
+<body>
+	<!-- Main content -->
+	<section class="content" style="background-color:#F3F7FA;">
+		<div class="content-title">
+			<div class="panel-url">
+				<span><a href="javascript:toDashboard()">首页</a><span class="separator">/</span></span>
+				<span>基础资料<span class="separator">/</span></span>
+				<span>学生管理</span>
+			</div>
+			<div class="panel-search-form">
+				<form id="searchForm" method="post">
+					<input type="text" id="username" name="username" onkeydown="keyDown(event)" class="form-control" maxlength="20" placeholder="请输入用户名/姓名/电话">
+					<a id="btnSearch" class="btn btn-primary btn-sm lr-search">查 询</a>
+				</form>
+			</div>
+		</div>
+		<div class="center-Panel" >
+			<div class="panel-btn-div">
+				<a class="btn btn-primary self-btn-insert btn-sm self-full-add" onclick="add();">+ 新增</a>
+			</div>
+			<!-- <div class="panel-btn-div">
+				<a class="btn btn-primary self-btn-insert btn-sm " onclick="javascript:add();">+ 新增</a> 
+				<a class="btn btn-primary self-btn-space btn-sm" onclick="javascript:mod();">修改</a> 
+				<a class="btn btn-primary self-btn-space btn-sm " onclick="javascript:del();">删除</a>
+			</div> -->
+			
+			<div class="self-grid-panel">
+				<table id="list_tab"
+					class="table-striped table-condensed table-hover table">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>用户名</th>
+							<th>姓名</th>
+							<th>电话</th>
+							<th>邮箱</th>
+							<th>年龄</th>
+							<th>教育水平</th>
+							<th>地址</th>
+							<th>兴趣</th>
+							<th>职业</th>
+							<th>工作年限</th>
+							<th>技能</th>
+							<th>目标职位</th>
+							<th>状态</th>
+							<th>注册时间</th>
+							<th>最后登录</th>
+							<th>操作</th>
+						</tr>
+					</thead>
+				</table>
+			</div>
+		</div>
+	</section>
+	
+</body>
+</html>
+
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+<script src="${request.contextPath}/static/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+
+<!-- DataTables -->
+<script src="${request.contextPath}/static/plugins/datatables/jquery.dataTables.js"></script>
+<script src="${request.contextPath}/static/plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/js/bootstrap-contextmenu.js"></script>
+
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+
+<!-- notification -->
+<script src="${request.contextPath}/static/plugins/notification/classie.js"></script>
+<script src="${request.contextPath}/static/plugins/notification/modernizr.custom.js"></script>
+<!-- 滚动条 -->
+<script src="${request.contextPath}/static/plugins/notification/notificationFx.js"></script>
+
+<script type="text/javascript">
+var student_tab;
+	$(function() {
+		//初始化高度
+		initIframeHeight();
+		//初始化表格
+		student_tab = $('#list_tab').DataTable({
+			"dom" : 'tip',
+			"processing" : true,
+			"searching" : false,
+			"serverSide" : true, //启用服务器端分页
+			"bInfo" : false,
+			"ordering" : false,
+			"language" : {
+				"url" : "${request.contextPath}/static/plugins/datatables/language.json"
+			},
+			"ajax" : {
+				"url" : "${ctxPath!}/tcms/student/list",
+				"type" : "post",
+				"data": function(d) {
+					var form = $("#searchForm").serializeObject();
+					return $.extend({}, d, form);
+				}
+			},
+			"columns" : [
+				{ "data" : "userId", "orderable" : false, "visible" : false, "defaultContent": "null" },
+				{ "data" : "username", "defaultContent": "null" },
+				{ "data" : "name", "defaultContent": "null" },
+				{ "data" : "phoneNumber", "defaultContent": "null" },
+				{ "data" : "email", "defaultContent": "null" },
+				{ "data" : "age", "defaultContent": "null" },
+				{ "data" : "educationLevel", "defaultContent": "null" },
+				{ "data" : "address", "defaultContent": "null" },
+				{ "data" : "interests", "defaultContent": "null" },
+				{ "data" : "profession", "defaultContent": "null" },
+				{ "data" : "jobYears", "defaultContent": "null" },
+				{ "data" : "skills", "defaultContent": "null" },
+				{ "data" : "targetPosition", "defaultContent": "null" },
+				{ "data" : "status", "defaultContent": "null" },
+				{ "data" : "createdAt", "defaultContent": "null" },
+				{ "data" : "lastLogin", "defaultContent": "null" },
+				{ "data" : null, orderable: false, render: function(row){
+					return '<button class="btn btn-sm btn-info editBtn" data-id="'+row.userId+'">编辑</button> <button class="btn btn-sm btn-danger delBtn" data-id="'+row.userId+'">删除</button>';
+				}}
+			]
+		});
+		// 自定义表格的宽度
+		$('#list_tab tbody').on('click', 'tr', function() {
+			if ($(this).hasClass('selected')) {
+				$(this).removeClass('selected');
+				$(this).find('input[type="checkbox"]').prop("checked", !$(this).find('input[type="checkbox"]').prop("checked"));
+			} else {
+				student_tab.$('tr.selected').removeClass('selected');
+				$(this).addClass('selected');
+				$(this).find('input[type="checkbox"]').prop("checked", !$(this).find('input[type="checkbox"]').prop("checked"));
+			}
+		});
+
+		$("#btnSearch").on("click", function() {
+			$.reloadTable(student_tab, $("#searchForm").serializeObject());
+		});
+	});
+	function keyDown(ev){
+		if (ev.keyCode == 13) {
+			$.reloadTable(student_tab, $("#searchForm").serializeObject());
+		}
+	}
+
+	function add() {
+		openForm('addStudent', '新增学生', '${ctxPath!}/tcms/student/form', '700px', '600px');
+	}
+
+	$('#list_tab').on('click', '.editBtn', function(){
+		var id = $(this).data('id');
+		openForm('editStudent', '编辑学生', '${ctxPath!}/tcms/student/form?id='+id, '700px', '600px');
+	});
+
+	$('#list_tab').on('click', '.delBtn', function(){
+		if(!confirm('确定删除该学生？')) return;
+		var id = $(this).data('id');
+		$.post('${ctxPath!}/tcms/student/delete', {userId:id}, function(res){
+			if(res.code===0){
+				student_tab.ajax.reload();
+			}else{
+				alert(res.msg||'删除失败');
+				}
+			});
+	});
+</script>

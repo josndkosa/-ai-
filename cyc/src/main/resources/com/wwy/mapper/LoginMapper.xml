@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wwy.mapper.LoginMapper">
+    <insert id="insertUser" useGeneratedKeys="true" keyProperty="userId">
+        INSERT INTO users (username, password, role, status, created_at)
+        VALUES (#{username}, #{password}, #{role}, #{status}, #{createdAt})
+    </insert>
+
+    <!-- 插入用户详细信息到 user_info 表 -->
+    <insert id="insertUserInfo" parameterType="com.wwy.pojo.UserInfo">
+        INSERT INTO user_info (user_id, name, phone_number, email, age, education_level, address, interests)
+        VALUES (#{userId}, #{name}, #{phoneNumber}, #{email}, #{age}, #{educationLevel}, #{address}, #{interests})
+    </insert>
+
+    <select id="login" resultType="com.wwy.pojo.Users">
+        select * from users where username=#{username} and password=#{password}
+    </select>
+    
+    <update id="updateLastLogin">
+        UPDATE users SET last_login = #{lastLogin} WHERE user_id = #{userId}
+    </update>
+</mapper>

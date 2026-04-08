@@ -1,0 +1,100 @@
+server:
+  port: 8080
+  address: 0.0.0.0
+
+spring:
+  profiles:
+    active: dev
+  application:
+    name: cyc
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://39.98.39.41:3306/cyc?useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+      validation-timeout: 3000
+      pool-name: HikariPool-1
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath*:com/wwy/mapper/*.xml
+# application.properties
+#xunfei.apiKey=你的API Key
+#xunfei.secretKey=你的Secret Key
+#appid: 3579998e
+#apiSecret: ZDk0YmNiZGMzODBjMDA5ZTE3ODNlNWVk
+#apiKey: a7c77c0c8b73241a3faed6a4381433ab
+#hostUrl: https://spark-api.xf-yun.com/v3.5/chat
+
+xunfei:
+  client:
+    appid: ac1eab56
+    apiSecret: MTFhMGJmMTlkMTQyMmIwZTNlYzE2NzFm
+    apiKey: 1e85f85a2d122dd9620a720f7c9c4433
+  ise:
+    appid: ac1eab56
+    apiSecret: MTFhMGJmMTlkMTQyMmIwZTNlYzE2NzFm
+    apiKey: 1e85f85a2d122dd9620a720f7c9c4433
+    hostUrl: https://ise-api.xfyun.cn/v2/open-ise
+
+# 通用配置
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+# 开发环境配置
+  datasource:
+    username: root
+    password: root
+    url: jdbc:mysql://localhost:3306/cyc?useSSL=false&allowPublicKeyRetrieval=true
+
+ffmpeg:
+  path: ffmpeg  # 开发环境使用本地ffmpeg命令
+
+flask:
+  api:
+    url: http://127.0.0.1:5000  # 开发环境使用本地Flask服务
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+# 生产环境配置
+  datasource:
+    username: cyc
+    password: 12345678
+
+ffmpeg:
+  path: /www/server/ffmpeg/ffmpeg-6.1/ffmpeg  # 宝塔安装的ffmpeg路径
+
+flask:
+  api:
+    url: http://localhost:5000  # 如果Flask服务跟Spring Boot在同一台服务器，使用localhost
+    # url: http://your-flask-server-ip:5000  # 如果Flask服务在不同服务器，使用实际IP
+
+external:
+  api:
+    secret: "ecstudy_api_secret_2024"
+
+# 管理端API配置
+admin:
+  api:
+    baseUrl: http://localhost:8081  # 管理端API的基础URL，根据实际环境修改

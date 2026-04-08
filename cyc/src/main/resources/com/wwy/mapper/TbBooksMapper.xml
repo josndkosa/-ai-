@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wwy.mapper.TbBooksMapper">
+
+    <select id="getAllBooks" resultType="com.wwy.result.BooksResult">
+        select
+            a.id as id,
+            a.book_name as bookName,
+            a.author as author,
+            a.publisher as publisher,
+            a.description as description,
+            DATE_FORMAT(publication_date, '%Y-%m-%d') as publicationDateStr
+        from tb_books a
+        WHERE a.del_flag = 0
+    </select>
+    <select id="getChapter" resultType="com.wwy.pojo.TbChapters">
+        select * from tb_chapters where book_id=#{courseId}
+    </select>
+
+    <!-- 删除收藏 -->
+    <delete id="delCollect">
+        DELETE FROM tb_collect WHERE user_id = #{userId} AND book_id = #{bookId}
+    </delete>
+
+    <!-- 添加收藏 -->
+    <insert id="addCollect">
+        INSERT INTO tb_collect (id ,user_id ,book_id, del_flag) VALUES (#{collect.id}, #{collect.userId}, #{collect.bookId}, #{collect.delFlag})
+    </insert>
+</mapper>

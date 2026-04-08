@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<title>面试题目管理</title>
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/bootstrap-select/css/bootstrap-select.min.css">
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<link href="${request.contextPath}/static/min/css/supershopui.common.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-default.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-attached.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-growl.css">
+<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+<link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+<style>
+    html,body{height:100%;}
+    .dataTables_scrollBody{overflow: inherit !important;}
+    /* 自定义样式 */
+    .row-checkbox, .select-all-checkbox {
+        width: 20px !important;
+        height: 20px !important;
+        cursor: pointer !important;
+        display: inline-block !important;
+        visibility: visible !important;
+        margin: 0 auto !important;
+        opacity: 1 !important;
+    }
+    .checkbox-column {
+        text-align: center !important;
+        vertical-align: middle !important;
+        width: 45px !important;
+    }
+    .badge-id {
+        background-color: #3c8dbc;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: normal;
+    }
+    .tag-badge {
+        display: inline-block;
+        background: #e8f4ff;
+        color: #0078d7;
+        border-radius: 12px;
+        padding: 2px 8px;
+        margin: 2px;
+        font-size: 12px;
+    }
+    .batch-actions {
+        margin-bottom: 10px;
+    }
+</style>
+</head>
+<body>
+<section class="content" style="background-color:#F3F7FA;">
+    <div class="content-title">
+        <div class="panel-url">
+            <span><a href="javascript:toDashboard()">首页</a><span class="separator">/</span></span>
+            <span>面试管理<span class="separator">/</span></span>
+            <span>面试题目管理</span>
+        </div>
+        <div class="panel-search-form">
+            <form id="searchForm" method="post">
+                <input type="text" name="question" onkeydown="keyDown(event)" class="form-control" maxlength="50" placeholder="请输入题目内容">
+                <a id="btnSearch" class="btn btn-primary btn-sm lr-search">查 询</a>
+            </form>
+        </div>
+    </div>
+    <div class="center-Panel" >
+        <div class="panel-btn-div">
+            <a class="btn btn-primary self-btn-insert btn-sm self-full-add" onclick="add();">+ 新增</a>
+            <button class="btn btn-danger btn-sm" id="batchDelBtn">批量删除</button>
+            <button class="btn btn-success btn-sm" id="batchExportBtn">批量导出Excel</button>
+        </div>
+        <div style="background:#e3f7fa;border-radius:8px;padding:12px 24px;margin:18px 0;font-size:15px;color:#007b8a;">
+          <b>操作指引：</b>勾选第一列复选框可选择题目，表头的复选框可全选/取消全选，支持多选题目后批量删除或导出。
+        </div>
+        
+        <!-- 使用原生表格代替DataTables，在其之上叠加DataTables功能 -->
+        <div class="self-grid-panel">
+            <table id="list_tab" class="table table-striped table-hover table-bordered">
+                <thead>
+                    <tr>
+                        <th class="checkbox-column">
+                            <input type="checkbox" id="selectAll" class="select-all-checkbox">
+                        </th>
+                        <th>ID</th>
+                        <th>题目内容</th>
+                        <th>类型</th>
+                        <th>场景</th>
+                        <th>难度</th>
+                        <th>能力标签</th>
+                        <th>知识点</th>
+                        <th>来源</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 数据将由JavaScript填充 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- 新增/编辑弹窗 -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header" style="background: #3c8dbc; color: white; border-radius: 5px 5px 0 0; padding: 12px 20px;">
+        <h5 class="modal-title" id="modalTitle" style="font-size: 18px; font-weight: 500;">新增题目</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: white; opacity: 0.8;">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 20px 25px;">
+        <form id="editForm">
+          <input type="hidden" id="qid">
+          
+          <div class="form-group">
+            <label style="font-weight: 600; color: #333; margin-bottom: 8px;">题目内容</label>
+            <textarea class="form-control" id="question" required rows="4" style="border: 1px solid #ddd; border-radius: 4px; padding: 10px; resize: vertical;"></textarea>
+            <small class="form-text text-muted" style="margin-top: 5px;">请输入完整的面试题目内容</small>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label style="font-weight: 600; color: #333; margin-bottom: 8px;">类型</label>
+                <select class="form-control" id="type" style="height: 38px; border: 1px solid #ddd; border-radius: 4px;"></select>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label style="font-weight: 600; color: #333; margin-bottom: 8px;">场景</label>
+                <select class="form-control" id="scenario" style="height: 38px; border: 1px solid #ddd; border-radius: 4px;"></select>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label style="font-weight: 600; color: #333; margin-bottom: 8px;">难度</label>
+                <select class="form-control" id="difficulty" style="height: 38px; border: 1px solid #ddd; border-radius: 4px;"></select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label style="font-weight: 600; color: #333; margin-bottom: 8px;">能力标签</label>
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text" style="background-color: #f5f5f5; border: 1px solid #ddd; border-radius: 4px 0 0 4px;"><i class="fa fa-tags"></i></span>
+              </div>
+              <input class="form-control" id="abilityTags" style="border: 1px solid #ddd; border-left: none; border-radius: 0 4px 4px 0; height: 38px;" placeholder="例如：逻辑思维,应变能力">
+            </div>
+            <small class="form-text text-muted" style="margin-top: 5px;">多个标签请用逗号(,)分隔</small>
+          </div>
+          
+          <div class="form-group">
+            <label style="font-weight: 600; color: #333; margin-bottom: 8px;">知识点</label>
+            <textarea class="form-control" id="expectedPoints" rows="3" style="border: 1px solid #ddd; border-radius: 4px; padding: 10px; resize: vertical;" placeholder='["JavaScript基础", "DOM操作"]'></textarea>
+            <small class="form-text text-muted" style="margin-top: 5px;">请使用JSON数组格式</small>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label style="font-weight: 600; color: #333; margin-bottom: 8px;">来源</label>
+                <select class="form-control" id="source" style="height: 38px; border: 1px solid #ddd; border-radius: 4px;"></select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label style="font-weight: 600; color: #333; margin-bottom: 8px;">状态</label>
+                <select class="form-control" id="status" style="height: 38px; border: 1px solid #ddd; border-radius: 4px;"></select>
+              </div>
+            </div>
+          </div>
+          
+        </form>
+      </div>
+      <div class="modal-footer" style="padding: 15px 20px; border-top: 1px solid #e9ecef; background-color: #f8f9fa; border-radius: 0 0 5px 5px;">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal" style="padding: 8px 16px; border-radius: 4px;">取消</button>
+        <button type="button" class="btn btn-primary" id="saveBtn" style="padding: 8px 20px; border-radius: 4px; background-color: #3c8dbc; border-color: #367fa9;">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+<script src="${request.contextPath}/static/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+<script src="${request.contextPath}/static/plugins/datatables/jquery.dataTables.js"></script>
+<script src="${request.contextPath}/static/plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/js/bootstrap-contextmenu.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+<script src="${request.contextPath}/static/plugins/notification/classie.js"></script>
+<script src="${request.contextPath}/static/plugins/notification/modernizr.custom.js"></script>
+<script src="${request.contextPath}/static/plugins/notification/notificationFx.js"></script>
+<script src="${request.contextPath}/static/plugins/kindeditor-4.1.10/kindeditor-script.js"></script>
+<script type="text/javascript">
+var question_tab;
+var typeDictMap = {};
+var scenarioDictMap = {};
+var difficultyDictMap = {};
+var sourceDictMap = {};
+var statusDictMap = {};
+// 存储当前数据
+var currentData = [];
+// 存储所有选中的ID
+var selectedIds = new Set();
+
+// 加载字典数据
+function loadTypeDictMap(callback) {
+    $.get('/admin/dict/typeList?type=type', function(res){
+        typeDictMap = {};
+        res.forEach(function(item){ typeDictMap[item.value] = item.label; });
+        if(callback) callback();
+    });
+}
+
+function loadScenarioDictMap(callback) {
+    $.get('/admin/dict/typeList?type=scenario', function(res){
+        scenarioDictMap = {};
+        res.forEach(function(item){ scenarioDictMap[item.value] = item.label; });
+        if(callback) callback();
+    });
+}
+
+function loadDifficultyDictMap(callback) {
+    $.get('/admin/dict/typeList?type=difficulty', function(res){
+        difficultyDictMap = {};
+        res.forEach(function(item){ difficultyDictMap[item.value] = item.label; });
+        if(callback) callback();
+    });
+}
+
+function loadSourceDictMap(callback) {
+    $.get('/admin/dict/typeList?type=source', function(res){
+        sourceDictMap = {};
+        res.forEach(function(item){ sourceDictMap[item.value] = item.label; });
+        if(callback) callback();
+    });
+}
+
+function loadStatusDictMap(callback) {
+    $.get('/admin/dict/typeList?type=status', function(res){
+        statusDictMap = {};
+        res.forEach(function(item){ statusDictMap[item.value] = item.label; });
+        if(callback) callback();
+    });
+}
+
+// 加载表单所需的下拉选项
+function loadTypeOptions(selected) {
+    $.get('/admin/dict/typeList?type=type', function(res){
+        var $select = $('#type');
+        $select.empty();
+        res.forEach(function(item){
+            $select.append('<option value="'+item.value+'">'+item.label+'</option>');
+        });
+        if(selected) $select.val(selected);
+    });
+}
+
+function loadScenarioOptions(selected) {
+    $.get('/admin/dict/typeList?type=scenario', function(res){
+        var $select = $('#scenario');
+        $select.empty();
+        res.forEach(function(item){
+            $select.append('<option value="'+item.value+'">'+item.label+'</option>');
+        });
+        if(selected) $select.val(selected);
+    });
+}
+
+function loadDifficultyOptions(selected) {
+    $.get('/admin/dict/typeList?type=difficulty', function(res){
+        var $select = $('#difficulty');
+        $select.empty();
+        res.forEach(function(item){
+            $select.append('<option value="'+item.value+'">'+item.label+'</option>');
+        });
+        if(selected) $select.val(selected);
+    });
+}
+
+function loadSourceOptions(selected) {
+    $.get('/admin/dict/typeList?type=source', function(res){
+        var $select = $('#source');
+        $select.empty();
+        res.forEach(function(item){
+            $select.append('<option value="'+item.value+'">'+item.label+'</option>');
+        });
+        if(selected) $select.val(selected);
+    });
+}
+
+function loadStatusOptions(selected) {
+    $.get('/admin/dict/typeList?type=status', function(res){
+        var $select = $('#status');
+        $select.empty();
+        res.forEach(function(item){
+            $select.append('<option value="'+item.value+'">'+item.label+'</option>');
+        });
+        if(selected) $select.val(selected);
+    });
+}
+
+// 初始化DataTables
+function initDataTable() {
+    question_tab = $('#list_tab').DataTable({
+        serverSide: true,
+        processing: true,
+        searching: false,
+        ordering: true,
+        lengthChange: true,
+        pageLength: 10,
+        autoWidth: false,
+        language: {
+            "lengthMenu": "每页 _MENU_ 条",
+            "zeroRecords": "没有找到记录",
+            "info": "第 _START_ 到 _END_ 条，共 _TOTAL_ 条",
+            "infoEmpty": "无记录",
+            "infoFiltered": "(从 _MAX_ 条中过滤)",
+            "paginate": {
+                "first": "首页",
+                "last": "末页",
+                "next": "下一页",
+                "previous": "上一页"
+            }
+        },
+        ajax: function(data, callback, settings) {
+            // data包含分页、排序等参数
+            var params = {
+                draw: data.draw,
+                start: data.start,
+                length: data.length
+            };
+            // 排序
+            if (data.order && data.order.length > 0) {
+                var colIdx = data.order[0].column;
+                var dir = data.order[0].dir;
+                // DataTables列顺序：0-checkbox, 1-id, 2-question, ...
+                if (colIdx === 1) {
+                    params.orderColumn = "id";
+                    params.orderDir = dir;
+                } else if (colIdx === 10) {
+                    params.orderColumn = "create_time";
+                    params.orderDir = dir;
+                }
+            }
+            // 搜索表单
+            if($("#searchForm").length > 0) {
+                var formParams = $("#searchForm").serializeObject();
+                $.extend(params, formParams);
+            }
+            $.ajax({
+                url: "${ctxPath!}/tcms/interviewQuestion/list",
+                type: "post",
+                data: params,
+                success: function(res) {
+                    if(res && res.data) {
+                        currentData = res.data;
+                        callback({
+                            draw: res.draw,
+                            recordsTotal: res.recordsTotal,
+                            recordsFiltered: res.recordsFiltered,
+                            data: res.data
+                        });
+                    } else {
+                        callback({
+                            draw: data.draw,
+                            recordsTotal: 0,
+                            recordsFiltered: 0,
+                            data: []
+                        });
+                    }
+                },
+                error: function() {
+                    callback({
+                        draw: data.draw,
+                        recordsTotal: 0,
+                        recordsFiltered: 0,
+                        data: []
+                    });
+                }
+            });
+        },
+        columns: [
+            { // 0: 复选框
+                data: null,
+                orderable: false,
+                render: function(data, type, row) {
+                    var checked = selectedIds.has(row.id) ? 'checked' : '';
+                    return '<input type="checkbox" class="row-checkbox" value="'+row.id+'" '+checked+'>';
+                },
+                className: "checkbox-column"
+            },
+            { // 1: ID
+                data: "id",
+                render: function(data) {
+                    return '<span class="badge-id">'+data+'</span>';
+                }
+            },
+            { data: "question" },
+            { data: "type", render: function(data) { return typeDictMap[data] || data; } },
+            { data: "scenario", render: function(data) { return scenarioDictMap[data] || data; } },
+            { data: "difficulty", render: function(data) { return difficultyDictMap[data] || data; } },
+            { // 能力标签
+                data: "abilityTags",
+                render: function(data) {
+                    if(!data) return "";
+                    return data.split(',').map(function(tag){
+                        return '<span class="tag-badge">'+tag+'</span>';
+                    }).join('');
+                }
+            },
+            { // 知识点
+                data: "expectedPoints",
+                render: function(data) {
+                    if(!data) return "";
+                    try {
+                        var arr = JSON.parse(data);
+                        return arr.join('<br>');
+                    } catch(e) {
+                        return data;
+                    }
+                }
+            },
+            { data: "source", render: function(data) { return sourceDictMap[data] || data; } },
+            { data: "status", render: function(data) { return statusDictMap[data] || data; } },
+            { data: "createTime" },
+            { // 操作
+                data: null,
+                orderable: false,
+                render: function(data, type, row) {
+                    return '<button class="btn btn-sm btn-info editBtn" data-id="'+row.id+'">编辑</button> <button class="btn btn-sm btn-danger delBtn" data-id="'+row.id+'">删除</button>';
+                }
+            }
+        ],
+        drawCallback: function(settings) {
+            // 重新绑定事件
+            bindEvents();
+            // 更新全选框状态
+            updateSelectAllCheckbox();
+        }
+    });
+}
+
+// 更新全选框状态
+function updateSelectAllCheckbox() {
+    var $checkboxes = $('.row-checkbox');
+    var allChecked = $checkboxes.length > 0 && $checkboxes.length === $checkboxes.filter(':checked').length;
+    $('#selectAll').prop('checked', allChecked);
+}
+
+// 绑定事件处理
+function bindEvents() {
+    // 全选/取消全选
+    $('#selectAll').off('click').on('click', function(){
+        var isChecked = $(this).prop('checked');
+        $('.row-checkbox').prop('checked', isChecked);
+        
+        // 更新选中ID集合
+        if (isChecked) {
+            currentData.forEach(function(row) {
+                selectedIds.add(row.id);
+            });
+        } else {
+            currentData.forEach(function(row) {
+                selectedIds.delete(row.id);
+            });
+        }
+    });
+    
+    // 行选框变化时，更新全选框状态
+    $('.row-checkbox').off('click').on('click', function(){
+        var id = $(this).val();
+        if ($(this).prop('checked')) {
+            selectedIds.add(id);
+        } else {
+            selectedIds.delete(id);
+        }
+        updateSelectAllCheckbox();
+    });
+    
+    // 删除按钮
+    $('.delBtn').off('click').on('click', function(){
+        var id = $(this).data('id');
+        if(!confirm('确定删除该题目？')) return;
+        
+        $.post('${ctxPath!}/tcms/interviewQuestion/delete', {id:id}, function(res){
+            if(res.code===0){
+                question_tab.ajax.reload();
+            }else{
+                alert(res.msg||'删除失败');
+            }
+        });
+    });
+    
+    // 编辑按钮
+    $('.editBtn').off('click').on('click', function(){
+        var id = $(this).data('id');
+        var row = currentData.find(function(r){ return r.id == id; });
+        
+        if(row){
+            $('#modalTitle').text('编辑题目');
+            $('#qid').val(row.id);
+            $('#question').val(row.question);
+            loadTypeOptions(row.type);
+            loadScenarioOptions(row.scenario);
+            loadDifficultyOptions(row.difficulty);
+            loadSourceOptions(row.source);
+            loadStatusOptions(row.status);
+            $('#abilityTags').val(row.abilityTags);
+            $('#expectedPoints').val(row.expectedPoints);
+            $('#editModal').modal('show');
+        }
+    });
+}
+
+$(function() {
+    // 加载所有字典数据
+    loadTypeDictMap(function(){
+        loadScenarioDictMap(function(){
+            loadDifficultyDictMap(function(){
+                loadSourceDictMap(function(){
+                    loadStatusDictMap(function(){
+                        // 初始化高度
+                        initIframeHeight();
+                        // 初始化DataTables
+                        initDataTable();
+                    });
+                });
+            });
+        });
+    });
+    
+    // 搜索功能
+    $("#btnSearch").on("click", function() {
+        if (question_tab) {
+            question_tab.ajax.reload();
+        }
+    });
+    
+    // 新增功能
+    window.add = function(){
+        $('#modalTitle').text('新增题目');
+        $('#editForm')[0].reset();
+        $('#qid').val('');
+        loadTypeOptions('');
+        loadScenarioOptions('');
+        loadDifficultyOptions('');
+        loadSourceOptions('');
+        loadStatusOptions('');
+        $('#editModal').modal('show');
+    };
+    
+    // 保存功能
+    $('#saveBtn').click(function(){
+        var data = {
+            id: $('#qid').val(),
+            question: $('#question').val(),
+            type: $('#type').val(),
+            scenario: $('#scenario').val(),
+            difficulty: $('#difficulty').val(),
+            abilityTags: $('#abilityTags').val(),
+            expectedPoints: $('#expectedPoints').val(),
+            source: $('#source').val(),
+            status: $('#status').val()
+        };
+        
+        var url = data.id ? '${ctxPath!}/tcms/interviewQuestion/update' : '${ctxPath!}/tcms/interviewQuestion/add';
+        
+        $.ajax({
+            url: url,
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function(res){
+                if(res.code===0){
+                    $('#editModal').modal('hide');
+                    question_tab.ajax.reload();
+                }else{
+                    alert(res.msg||'操作失败');
+                }
+            }
+        });
+    });
+    
+    // 批量删除
+    $('#batchDelBtn').click(function(){
+        if(selectedIds.size === 0) return alert('请先选择要删除的题目');
+        if(!confirm('确定批量删除选中的 '+selectedIds.size+' 个题目？')) return;
+        
+        $.ajax({
+            url: '${ctxPath!}/tcms/interviewQuestion/batchDelete',
+            type: 'POST',
+            data: { ids: Array.from(selectedIds).join(',') },
+            success: function(res){
+                if(res.code===0){
+                    selectedIds.clear();
+                    $('#selectAll').prop('checked', false);
+                    question_tab.ajax.reload();
+                    alert('成功删除 '+selectedIds.size+' 个题目');
+                }else{
+                    alert(res.msg||'批量删除失败');
+                }
+            },
+            error: function(){ alert('网络异常，请重试'); }
+        });
+    });
+    
+    // 批量导出
+    $('#batchExportBtn').click(function(){
+        if(selectedIds.size === 0) return alert('请先选择要导出的题目');
+        if(confirm('确定导出选中的 '+selectedIds.size+' 个题目？')) {
+            // 用表单方式提交，浏览器自动下载
+            var $form = $('<form method="post" action="${ctxPath!}/tcms/interviewQuestion/exportExcel"></form>');
+            $form.append('<input type="hidden" name="ids" value="' + Array.from(selectedIds).join(',') + '">');
+            $('body').append($form);
+            $form.submit();
+            $form.remove();
+        }
+    });
+});
+
+function keyDown(ev){
+    if (ev.keyCode == 13 && question_tab) {
+        question_tab.ajax.reload();
+    }
+}
+
+// 全局ajax错误处理
+$(document).ajaxError(function(event, jqxhr, settings, thrownError){
+    alert('请求失败：'+(jqxhr.responseJSON?.msg || jqxhr.statusText || '网络异常'));
+});
+</script>
+</body>
+</html> 

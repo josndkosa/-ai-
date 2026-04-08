@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+<title>四川西南航空职业院校出行管理系统</title>
+
+
+		<meta name="description" content="User login page" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+
+		<!-- bootstrap & fontawesome -->
+		<link rel="stylesheet" href="${request.contextPath}/static/plugins/ace/css/bootstrap.css" />
+		<link rel="stylesheet" href="${request.contextPath}/static/plugins/ace/css/font-awesome.css" />
+		<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+		<!-- text fonts -->
+		<link rel="stylesheet" href="${request.contextPath}/static/plugins/ace/css/ace-fonts.css" />
+
+		<!-- ace styles -->
+		<link rel="stylesheet" href="${request.contextPath}/static/plugins/ace/css/ace.css" />
+
+		<!--[if lte IE 9]>
+			<link rel="stylesheet" href="${request.contextPath}/static/plugins/ace/css/ace-part2.css" />
+		<![endif]-->
+		<link rel="stylesheet" href="${request.contextPath}/static/plugins/ace/css/ace-rtl.css" />
+
+		<!--[if lte IE 9]>
+		  <link rel="stylesheet" href="${request.contextPath}/static/plugins/ace/css/ace-ie.css" />
+		<![endif]-->
+
+		<!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
+
+		<!--[if lt IE 9]>
+		<script src="${request.contextPath}/static/plugins/ace/js/html5shiv.js"></script>
+		<script src="${request.contextPath}/static/plugins/ace/js/respond.js"></script>
+		<![endif]-->
+		
+		<link rel="shortcut icon" href="${request.contextPath}/static/img/favicon.ico">
+		
+		<link href="${request.contextPath}/static/plugins/niceValidator/jquery.validator.css" rel="stylesheet">
+	
+		<link rel="stylesheet" href="${request.contextPath}/static/css/style.css">		
+		<!-- basic scripts -->
+		
+		<!--[if !IE]> -->
+		<script type="text/javascript">
+			window.jQuery || document.write("<script src='${request.contextPath}/static/plugins/ace/js/jquery.js'>"+"<"+"/script>");
+		</script>
+		
+		<!-- <![endif]-->
+		
+		<!--[if IE]>
+		<script type="text/javascript">
+		 window.jQuery || document.write("<script src='${request.contextPath}/static/plugins/ace/js/jquery1x.js'>"+"<"+"/script>");
+		</script>
+		<![endif]-->
+		<script type="text/javascript">
+			if('ontouchstart' in document.documentElement) document.write("<script src='${request.contextPath}/static/plugins/ace/js/jquery.mobile.custom.js'>"+"<"+"/script>");
+		</script>
+		
+		<style type="text/css">
+			.light-login{
+				/* background-color: #2d3a4b; */
+				height: 100vh;
+				overflow:hidden;
+				background: url("${request.contextPath}/static/img/login_bg3.png") no-repeat;
+				background-size: 100% auto;
+			}
+			.widget-body{
+				background-color: inherit;
+			}
+			.login-layout .widget-box .widget-main {
+				padding: 0px 15px;
+				background-color: inherit;
+			}
+			.logo-title{
+				padding: 10px 0px;
+				text-align: center;
+				font-weight: 700;
+				font-size: 26px;
+				color: #eee; 
+			}
+			#btnLogin{
+				width: 100%;
+				color: #fff;
+				height: 40px;
+				padding: 0px;
+			}
+			.form-control{
+				width: 100%;
+			}
+			.login-layout label{
+				margin-bottom: 20px;
+			}
+			.logo-icon{
+				position: absolute;
+			    top: 16px;
+			    left: 15px;
+			    /* color: #889aa4; */
+			    font-size: 14px;
+			    color: #fff;
+			}
+			.show-pwd{
+				left: auto;
+				right:15px;
+				font-size:16px;
+				cursor: pointer;
+			}
+			.input-icon.input-icon-right > input{
+				padding-left: 45px;
+				height:52px;
+				line-height: 52px; 
+				background-color: #2a3444;
+				border: 1px solid hsla(0,0%,100%,.1);
+			    background: rgba(0,0,0,.1);
+			    border-radius: 5px;
+			    color: #eee;
+			}
+			input:-webkit-autofill { 
+			} 
+			.login-container{
+				top:0px;
+				width: 360px;
+			}
+			#login-box{
+				border: 0px;
+				padding: 0px;
+				background-color: inherit;
+				box-shadow: none;
+			}
+			.main-content.login-bg{
+				position: absolute;
+				right: 10%;
+				top: 28%;
+			}
+			.center{
+				padding: 0px 0px;
+				margin:0 -20px;
+				text-align: center;
+			}
+			.center img{
+				width: 100%;
+			}
+			#username,
+			#password{
+				
+			}
+			input::-webkit-input-placeholder { /* WebKit, Blink, Edge */
+			    color: #fff !important;
+			}
+			input:-moz-placeholder { /* Mozilla Firefox 4 to 18 */
+			   	color: #fff !important;
+			}
+			input::-moz-placeholder { /* Mozilla Firefox 19+ */
+			   	color: #fff !important;
+			}
+			input:-ms-input-placeholder { /* Internet Explorer 10-11 */
+			   	color: #fff !important;
+			}
+		</style>
+</head>
+
+<body class="login-layout light-login">
+	<div class="main-container">
+		<div class="main-content login-bg" style="top: 24%;">
+			<div class="row ">
+				<div class="col-sm-12 ">
+					<!-- <div class="center">
+							<img src="static/img/login_bg.png" />
+					</div> -->
+					<div class="login-container">
+						
+						<div class="position-relative">
+							<div id="login-box" class="login-box visible widget-box no-border">
+								<div class="widget-body">
+									<div class="widget-main">
+										<div class="logo-title">
+											四川西南航空职业院校
+										</div>
+										<div class="logo-title">
+											多模态面试评测系统
+										</div>
+										<div class="space-6"></div>
+
+										<form name="loginForm" id="loginForm" action="${request.contextPath}/login" method="post">
+											<fieldset>
+												<label id="errorMsg" class="block clearfix" style="color: #f56c6c;display: none;margin-bottom: 10px;">
+												</label>
+												<!-- <label class="block clearfix">
+													<span class="block input-icon input-icon-right">
+														<i class="iconfont icon-gongsi logo-icon"></i>
+														<input type="text" class="form-control" placeholder="请选择公司名称" name="company" id="company"/>
+													</span>
+												</label> -->
+												<label class="block clearfix">
+													<span class="block input-icon input-icon-right">
+														<i class="iconfont icon-yonghu logo-icon"></i>
+														<input type="text" class="form-control" placeholder="用户名" name="username" id="username" autocomplete="new-password"/>
+													</span>
+												</label>
+
+												<label class="block clearfix">
+													<span class="block input-icon input-icon-right">
+														<i class="iconfont icon-mima logo-icon"></i>
+														<input type="password" class="form-control" placeholder="密码"  name="password" id="password" autocomplete="new-password"/>
+														<i class="iconfont icon-yincang logo-icon show-pwd"></i>
+													</span>
+												</label>
+		
+												<div class="clearfix">
+													<button type="button" id="btnLogin" class="btn btn-primary-self">登 录</button>
+												</div>
+
+												<div class="space-4"></div>
+											</fieldset>
+										</form>
+									</div><!-- /.widget-main -->
+								</div><!-- /.widget-body -->
+							</div><!-- /.login-box -->
+
+						</div><!-- /.position-relative -->
+					</div>
+				</div><!-- /.col -->
+			</div><!-- /.row -->
+		</div><!-- /.main-content -->
+	</div><!-- /.main-container -->
+		
+		
+	<script src="${request.contextPath}/static/plugins/ace/js/bootstrap.js"></script>
+	<!-- jquery.validator scripts -->
+	<script src="${request.contextPath}/static/plugins/niceValidator/jquery.validator.js"></script>
+	<script src="${request.contextPath}/static/plugins/niceValidator/local/zh-CN.js"></script>
+
+	<!-- inline scripts related to this page -->
+	<script type="text/javascript">
+		
+		function choiceCheckBox(obj){
+			$(obj).closest('.input-icon-right').click();	
+		}
+		
+		var loginError = '${loginError!}';
+		if(loginError){
+			$("#errorMsg").html(loginError);
+			$("#errorMsg").show();
+		}
+		var username = '${username!}';
+		$("#username").val(username);
+		jQuery(function($) {
+			$(".show-pwd").on('click',function(){
+				var pwd = $("#password");
+				var pwdVal = pwd.val();
+				if(pwdVal){
+					var type = pwd.attr("type");
+					if(type == 'password'){
+						pwd.removeAttr("type");
+						$(".show-pwd").removeClass("icon-yincang").addClass("icon-yanjing");
+					}else{
+						pwd.attr("type","password");
+						$(".show-pwd").removeClass("icon-yanjing").addClass("icon-yincang");
+					}
+				}
+			});
+			 $(document).on('click', '.toolbar a[data-target]', function(e) {
+				e.preventDefault();
+				var target = $(this).data('target');
+				$('.widget-box.visible').removeClass('visible');//hide others
+				$(target).addClass('visible');//show target
+			 });
+		 
+
+			// 表单验证
+			$("#loginForm").validator({
+				theme : "yellow_top",
+				stopOnError : "true",
+				focusCleanup : "true",
+				invalidClass : "n-invalid",
+				fields : {
+					/* username : "用户名:required;",
+					password : "密码:required;",
+					validateCode : "验证码:required;" */
+				},
+				valid: function(form){
+					var username = $("#username").val();
+					var password = $("#password").val();
+					if(!username){
+						$("#errorMsg").html("请输入正确用户名");
+						$("#errorMsg").show();
+						return;
+					}
+					if(!password){
+						$("#errorMsg").html("请输入密码");
+						$("#errorMsg").show();
+						return;
+					}
+					$("#errorMsg").hide();
+					var me = this;
+					// 提交表单之前，hold住表单，并且在以后每次hold住时执行回调
+					me.holdSubmit(true);
+					var frm = document.forms['loginForm'];
+					frm.submit();
+				}
+			}).on("click", "#btnLogin", function(e){
+				$(e.delegateTarget).trigger("validate");
+			});
+			
+			initPage();
+			$("#rememberUser").on('change',function(){
+				var isChecked = $("#rememberUser").is(':checked');
+			});
+		});
+		
+		function keyUp(e) {
+			var currKey = 0, e = e || event;
+			currKey = e.keyCode || e.which || e.charCode;
+			if (currKey == 13) {
+				document.getElementById("btnLogin").click();
+			}
+		}
+		
+		function initPage(){
+			
+			var heightI = $("h1 #id-text2").height();
+			$("#logo").css("height", heightI);
+		}
+		
+		document.getElementById("loginForm").onkeydown = keyUp;
+	</script>
+</body>
+</html>

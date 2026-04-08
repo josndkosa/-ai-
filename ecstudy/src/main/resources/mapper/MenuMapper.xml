@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ecstudy.modules.sys.mapper.MenuMapper">
+
+	<sql id="menuColumnsNotA">
+		id as id,
+		parent_id AS "parentId",
+		parent_ids as parentIds,
+		name as name,
+		sort as sort,
+		href as href,
+		target as target,
+		icon as icon,
+		is_show as isShow,
+		permission as permission,
+		create_by as createBy,
+		create_date as createDate,
+		update_by as updateBy,
+		update_date as updateDate,
+		remarks as remarks,
+		del_flag as delFlag
+	</sql>
+
+
+	<select id="getMenu"  resultType="com.ecstudy.modules.sys.entity.Menu">
+		SELECT
+		a.id,
+		a.parent_id AS "parentId",
+		a.parent_ids as parentIds,
+		a.name,
+		a.sort,
+		a.href,
+		a.target,
+		a.icon,
+		a.is_show as isShow,
+		a.permission,
+		a.create_by as createBy,
+		a.create_date as createDate,
+		a.update_by as updateBy,
+		a.update_date as updateDate,
+		a.remarks as remarks,
+		a.del_flag as delFlag,
+		p.name AS parentName
+		FROM tb_menu a
+		LEFT JOIN tb_menu p ON p.id = a.parent_id
+		WHERE a.id = #{id}
+	</select>
+
+	<select id="findByUserId" resultType="com.ecstudy.modules.sys.entity.Menu">
+		SELECT DISTINCT
+			a.id,
+			a.parent_id AS "parentId",
+			a.parent_ids as parentIds,
+			a.name,
+			a.sort,
+			a.href,
+			a.target,
+			a.icon,
+			a.is_show as isShow,
+			a.permission,
+			a.create_by as createBy,
+			a.create_date as createDate,
+			a.update_by as updateBy,
+			a.update_date as updateDate,
+			a.remarks as remarks,
+			a.del_flag as delFlag,
+			p.name AS parentName
+		FROM tb_menu a
+		LEFT JOIN tb_menu p ON p.id = a.parent_id
+		JOIN tb_role_menu rm ON rm.menu_id = a.id
+		JOIN tb_role r ON r.id = rm.role_id
+		JOIN tb_user_role ur ON ur.role_id = r.id
+		JOIN tb_user u ON u.id = ur.user_id AND u.id = #{userId}
+		WHERE a.del_flag = #{delFlag} AND r.del_flag = #{delFlag} AND u.del_flag = #{delFlag}
+		ORDER BY a.sort
+	</select>
+
+	<select id="findAllList" resultType="com.ecstudy.modules.sys.entity.Menu">
+		SELECT
+		a.id,
+		a.parent_id AS "parentId",
+		a.parent_ids as parentIds,
+		a.name,
+		a.sort,
+		a.href,
+		a.target,
+		a.icon,
+		a.is_show as isShow,
+		a.permission,
+		a.create_by as createBy,
+		a.create_date as createDate,
+		a.update_by as updateBy,
+		a.update_date as updateDate,
+		a.remarks as remarks,
+		a.del_flag as delFlag,
+		p.name AS parentName
+		FROM tb_menu a
+		LEFT JOIN tb_menu p ON p.id = a.parent_id
+		WHERE a.del_flag = #{delFlag}
+		ORDER BY a.sort
+	</select>
+
+	<select id="getChildren" resultType="com.ecstudy.modules.sys.entity.Menu">
+		select
+		<include refid="menuColumnsNotA" />
+		from tb_menu where parent_id = #{id} and is_show = '0' ORDER BY sort
+	</select>
+
+
+	<select id="getChildrenList" resultType="com.ecstudy.modules.sys.entity.Menu">
+		SELECT
+			a.id,
+			a.parent_id AS "parentId",
+			a.parent_ids as parentIds,
+			a.name,
+			a.sort,
+			a.href,
+			a.target,
+			a.icon,
+			a.is_show as isShow,
+			a.permission,
+			a.create_by as createBy,
+			a.create_date as createDate,
+			a.update_by as updateBy,
+			a.update_date as updateDate,
+			a.remarks as remarks,
+			a.del_flag as delFlag
+		FROM tb_menu a
+		WHERE
+			parent_id = #{id}
+			<if test=" name != null and name != '' " > AND a.name=#{name}</if>
+			<if test=" href != null and href != '' " > AND a.href=#{href}</if>
+			<if test=" target != null and target != '' " > AND a.target=#{target}</if>
+			<if test=" permission != null and permission != '' " > AND a.permission=#{permission}</if>
+		ORDER BY sort
+	</select>
+
+
+	<select id="getParent" resultType="com.ecstudy.modules.sys.entity.Menu">
+		select * from tb_menu where id = #{id}
+	</select>
+</mapper>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+    <head>
+        <meta charset="utf-8" />
+        <title>公路运输管理平台</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <meta content="" name="description" />
+        <meta content="" name="author" />
+        <!-- Bootstrap 3.3.6 -->
+        <link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+
+        <!-- Select2 -->
+        <link rel="stylesheet" href="${request.contextPath}/static/plugins/select2/css/select2.min.css">
+
+        <!-- Font Awesome -->
+        <link href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css" rel="stylesheet" />
+
+        <!-- Theme style -->
+        <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+        <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+
+        <!-- nice-validator-1.0.8 -->
+        <link rel="stylesheet" href="${request.contextPath}/static/plugins/niceValidator/jquery.validator.css">
+
+        <link rel="stylesheet" href="${request.contextPath}/static/plugins/bootstrap-switch/css/bootstrap-switch.css">
+
+        <link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+    </head>
+    <body>
+        <section class="content-header">
+            <h4>
+                @if (isEmpty(resource.id)) {
+                    添加资源
+                @} else {
+                    编辑资源
+                @}
+            </h4>
+        </section>
+
+        <!-- Main content -->
+        <section class="content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="box">
+                        <form id="editForm" name="editForm" class="form-horizontal" method="post" data-validator-option="{theme:'bootstrap', timely:2, stopOnError:true}">
+                            <input type="hidden" id="id" name="id" value=${role.id!}>
+                            <div class="box-body">
+                                <div class="form-group">
+                                    <label for="roleName" class="col-sm-2 control-label">角色名称</label>
+
+                                    <div class="col-sm-4">
+                                        <input type="text" class="form-control" id="roleName" name="roleName" value="${role.roleName!}" placeholder="请输入角色名称">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="roleCode" class="col-sm-2 control-label">角色编码</label>
+
+                                    <div class="col-sm-4">
+                                        <input type="text" class="form-control" name="roleCode" id="roleCode" value="${role.roleCode!}" placeholder="请输入角色编码">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="disabled" class="col-sm-2 control-label">是否启用</label>
+
+                                    <div class="col-sm-4">
+                                        <input id="disabled" type="hidden" name="disabled" value="${role.disabled!0}">
+                                        <input id="chkStatus" type="checkbox" class="make-switch" ${role.disabled!0==0?'checked="checked"':''} data-on-color="primary" data-off-color="warning" data-size="mini" data-on-text="启用" data-off-text="禁用" value="0" />
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="col-sm-2 control-label"></label>
+                                    <div class="col-sm-4">
+                                        <button type="button" class="btn btn-default" onclick="$.loadUrl('/admin/role')"  data-dismiss="modal">返 回</button>
+                                        <button id="btnSubmit" type="button" class="btn btn-primary" style="margin-left: 30px;">保 存</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </body>
+</html>
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+
+<!-- Select2 -->
+<script src="${request.contextPath}/static/plugins/select2/js/select2.full.min.js"></script>
+<!-- nice-validator-1.0.8 -->
+<script src="${request.contextPath}/static/plugins/niceValidator/jquery.validator.min.js"></script>
+<script src="${request.contextPath}/static/plugins/niceValidator/local/zh-CN.js"></script>
+
+<script type="text/javascript" src="${request.contextPath}/static/plugins/bootstrap-switch/js/bootstrap-switch.js"></script>
+
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+<script type="text/javascript">
+    $(function(){
+        $('.make-switch').bootstrapSwitch({
+            onSwitchChange: function (e, data) {
+                if (data) {
+                    $("#disabled").val(0);
+                } else {
+                    $("#disabled").val(1);
+                }
+            }
+        });
+
+
+        $("#editForm").validator({
+            fields : {
+                roleName : "角色名称:required;",
+                roleCode : "角色编码:required;"
+            },
+            valid: function(form){
+                var me = this;
+                // 提交表单之前，hold住表单，并且在以后每次hold住时执行回调
+                me.holdSubmit(true);
+
+                $.ajax({
+                    url: "${ctxPath!}/admin/role/save",
+                    data: $("#editForm").serialize(),
+                    type: "POST",
+                    dataType: "json",
+                    success: function(result){
+                        // 提交表单成功后，释放hold，就可以再次提交
+                        me.holdSubmit(false);
+                        if (result.code == 0) {
+                            top.layer.msg("角色保存成功。", {
+                                icon: 1
+                            }, function () {
+                                $.loadUrl('/admin/role')
+                            });
+                        } else {
+                            top.layer.msg(result.message, {
+                                icon: 2
+                            });
+                        }
+                    }
+                });
+            }
+        }).on("click", "#btnSubmit", function(e){
+            $(e.delegateTarget).trigger("validate");
+        });
+
+
+    });
+</script>

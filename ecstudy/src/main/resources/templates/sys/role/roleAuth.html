@@ -1,0 +1,79 @@
+<!-- 头部 -->
+@layout("/layouts/header.html"){}
+<body>
+	<form id="inputForm" action="${ctxPath!}/admin/role/saveAuth" method="post" class="form-horizontal">
+		<input type="hidden" name="id" value="${role.id!}" />
+		<input  name="name" type="hidden" value="${role.name}">
+		<input  name="oldName" type="hidden" value="${role.name}">
+		<div id="menuTree" class="ztree" style="margin-top:3px;float:left;"></div>
+		<input type="hidden" id="menuIds" name="menuIds" value="${menuIds!}" />
+	</form>
+
+	<!-- 底部 -->
+	@layout("/layouts/footer.html"){
+	<link href="${ctxPath!}/static/plugins/ztree/css/metroStyle/metroStyle.css" rel="stylesheet" type="text/css"/>
+	<script src="${ctxPath!}/static/plugins/ztree/js/jquery.ztree.all.min.js" type="text/javascript"></script>
+	<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+	<script type="text/javascript">
+
+        var tree;
+		function doSubmit(){
+            var ids = [], nodes = tree.getCheckedNodes(true);
+            for(var i=0; i<nodes.length; i++) {
+                ids.push(nodes[i].id);
+            }
+            $("#menuIds").val(ids);
+            if (ids.length == 0) {
+                return false;
+			}
+
+
+            $.ajax({
+                url: "${ctxPath!}/admin/role/saveAuth",
+                data: $("#inputForm").serialize(),
+                type: "POST",
+                dataType: "json",
+                success: function(result){
+                    if (result.code == 0) {
+                        top.layer.msg("权限分配成功。", {
+                            icon: 1
+                        }, function () {
+                            $.fn.modalClose();
+                            top.refreshTab()
+                        });
+                    } else {
+                        top.layer.msg(result.message, {
+                            icon: 2
+                        });
+                    }
+                }
+            });
+		}
+
+		$(document).ready(function(){
+
+
+			var setting = {check:{enable:true,nocheckInherit:true},view:{selectedMulti:false},
+				data:{simpleData:{enable:true}},callback:{beforeClick:function(id, node){
+					tree.checkNode(node, !node.checked, true, true);
+					return false;
+				}}};
+
+			// 用户-菜单
+			var zNodes = ${menuList!'""'};
+			// 初始化树结构
+			tree = $.fn.zTree.init($("#menuTree"), setting, zNodes);
+			// 不选择父节点
+			tree.setting.check.chkboxType = { "Y" : "ps", "N" : "s" };
+			// 默认选择节点
+			var ids = "${menuIds!}".split(",");
+			for(var i=0; i<ids.length; i++) {
+				var node = tree.getNodeByParam("id", ids[i]);
+				try{tree.checkNode(node, true, false);}catch(e){}
+			}
+			// 默认展开全部节点
+			tree.expandAll(true);
+
+		});
+	</script>
+	@}

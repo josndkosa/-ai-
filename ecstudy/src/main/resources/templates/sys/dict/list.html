@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+    <meta charset="utf-8" />
+    <title>公路运输管理平台</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="" name="description" />
+    <meta content="" name="author" />
+    <!-- Bootstrap 3.3.6 -->
+    <link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css" rel="stylesheet" />
+    <!-- Theme style -->
+    <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+    <link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+    <link href="${request.contextPath}/static/min/css/supershopui.common.min.css" rel="stylesheet" />
+	<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+    <link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+    
+    <style>
+    /* 确保分页控件显示 */
+    .dataTables_paginate {
+        display: block !important;
+        text-align: right;
+        padding-top: 0.25em;
+    }
+    
+    .paginate_button {
+        box-sizing: border-box;
+        display: inline-block;
+        min-width: 1.5em;
+        padding: 0.5em 1em;
+        margin-left: 2px;
+        text-align: center;
+        text-decoration: none !important;
+        cursor: pointer;
+        color: #333 !important;
+        border: 1px solid transparent;
+        border-radius: 2px;
+    }
+    
+    .paginate_button:hover {
+        background: #eee;
+    }
+    
+    .paginate_button.current {
+        background: #337ab7;
+        color: white !important;
+    }
+    
+    .dataTables_info {
+        padding-top: 0.85em;
+    }
+    </style>
+</head>
+
+<body>
+<section class="content-header">
+    <h4>
+        字典管理
+    </h4>
+</section>
+<!-- Main content -->
+<section class="content">
+    <div class="center-Panel" style="overflow-x: hidden">
+        <div class="titlePanel">
+            <div class="title-search">
+                <form id="searchForm" class="form-horizontal" method="post" action="${ctxPath!}/admin/dict">
+                    <table>
+                        <tr>
+                            <td>类型：</td>
+                            <td style="width: 100px;">
+                                <select id="type" name="type" data-value="" class="form-control"></select>
+                            </td>
+                            <td>描述 ：</td>
+                            <td style="width: 100px;">
+                                <input type="text" id="description" name="description" class="form-control pull-right" placeholder="请输入描述">
+                            </td>
+                            <td style="padding-left: 20px;">
+                                <a id="btnSearch" class="btn btn-primary btn-sm lr-search">查 询</a>
+                            </td>
+                        </tr>
+                    </table>
+
+                </form>
+            </div>
+
+            <div class="toolbar">
+                <div class="btn-group">
+                    <a id="btn_add" href="javascript:void(0);" onclick="openForm('dict', '新增字典', '${ctxPath!}/admin/dict/form', '700px', '400px')" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-plus" aria-hidden="true"></span>新增
+                    </a>
+                    <a id="btn_edit" type="button" onclick="editForm('dict', '编辑字典', '${ctxPath!}/admin/dict/form')" class="btn btn-warning btn-sm" >
+                        <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>修改
+                    </a>
+                    <a id="btn_delete" type="button" onclick="delSelected()" class="btn btn-danger btn-sm">
+                        <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>删除
+                    </a>
+                </div>
+                <script></script>
+            </div>
+        </div>
+        <div class="gridPanel">
+            <table id="dict_tab" class="table-striped table-condensed table-hover table-bordered table" >
+                <thead>
+                <tr>
+                    <th><input type="checkbox" name="checkAll" id="checkAll" value=""></th>
+                    <th>序号</th>
+                    <th>键值</th>
+                    <th>标签</th>
+                    <th>类型</th>
+                    <th>描述</th>
+                    <th>排序</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+            </table>
+            <!-- 添加明确的分页控件容器 -->
+            <div class="row">
+                <div class="col-sm-5">
+                    <div class="dataTables_info" id="dict_tab_info" role="status" aria-live="polite"></div>
+                </div>
+                <div class="col-sm-7">
+                    <div class="dataTables_paginate paging_simple_numbers" id="dict_tab_paginate"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>
+
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+
+<!-- DataTables -->
+<script src="${request.contextPath}/static/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="${request.contextPath}/static/plugins/datatables/dataTables.bootstrap.min.js"></script>
+
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+
+
+<script type="text/javascript">
+    $('#type').loadOptions('${request.contextPath}/admin/select/dictType');
+
+    $(function () {
+        //初始化表格
+        var no=0;
+        var dict_tab = $('#dict_tab').DataTable( {
+            "dom": 'lrtip',
+            "processing": true,
+            "searching": false,
+            "serverSide": true,   //启用服务器端分页
+            "bInfo": true,
+            "ordering": false,
+            "pageLength": 10,  // 每页显示10条记录
+            "lengthChange": false,  // 禁用改变每页显示数量
+            "pagingType": "full_numbers",  // 修改为完整数字分页样式，显示更多页码
+            "language": {
+                "lengthMenu": "每页 _MENU_ 条",
+                "zeroRecords": "没有找到记录",
+                "info": "从 _START_ 到 _END_ 条记录 总记录数为 _TOTAL_ 条",
+                "infoEmpty": "无记录",
+                "infoFiltered": "(从 _MAX_ 条中过滤)",
+                "paginate": {
+                    "first": "首页",
+                    "last": "末页",
+                    "next": "›",
+                    "previous": "‹"
+                }
+            },
+            "ajax": {
+                "url": "${ctxPath!}/admin/dict/list",
+                "type": "post",
+                "data": function(d) {
+                    // 添加额外的参数，如搜索条件
+                    d.type = $('#type').val();
+                    d.description = $('#description').val();
+                    return d;
+                },
+                "dataSrc": function(json) {
+                    // 确保从服务器获取正确的数据结构
+                    console.log("服务器返回数据:", json);
+                    return json.data || [];
+                }
+            },
+            "columns": [
+                {"data": null, "orderable": false, "defaultContent": ""},
+                { "data": null},
+                { "data": "value" },
+                { "data": "label" },
+                { "data": "type" },
+                { "data": "description" },
+                { "data": "sort" },
+                { "data": null }
+            ],
+            "fnFooterCallback" : function(nFoot, data) {
+				modalPageFooter(data);
+			},
+            "initComplete": function(settings, json) {
+                // 确保分页控件显示
+                $('.dataTables_paginate').show();
+                $('.dataTables_info').show();
+                
+                console.log("初始化完成，返回数据:", json);
+                console.log("总记录数:", json.recordsTotal);
+                console.log("当前页记录数:", (json.data || []).length);
+            },
+            "drawCallback": function(settings) {
+                // 表格重绘后重新绑定事件
+                console.log("表格重绘完成");
+                
+                // 重新计算序号
+                no = settings._iDisplayStart;
+                $('#dict_tab tbody tr').each(function(index) {
+                    $(this).find('td:eq(1)').html(no + index + 1);
+                });
+                
+                // 确保分页控件正常显示
+                if (settings._iRecordsTotal <= settings._iDisplayLength) {
+                    $('.dataTables_paginate').hide();
+                } else {
+                    $('.dataTables_paginate').show();
+                }
+            },
+            "columnDefs": [
+                {
+                    targets: 0,
+                    data: null,
+                    render: function (data) {
+                        return "<input type='checkbox' id='id' name='ids' value='" + data.id + "'>";
+                    }
+                },
+                {
+                    targets: 1,
+                    data: null,
+                    render: function (data, type, row, meta) {
+                        // 使用DataTables提供的行索引，而不是自增变量
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }
+                },
+                {
+                    "targets": 7,
+                    "data": null,
+                    "render": function(data){
+                        return '<a class="btn btn-xs btn-warning" href="javascript:void(0);" onclick="openForm(\'dict\', \'编辑字典\', \'${ctxPath!}/admin/dict/form?id=' + data.id + '\', \'700px\', \'400px\')" >修改</a>&nbsp;<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="openForm(\'dict\', \'新增字典\', \'${ctxPath!}/admin/dict/form?parentId=' + data.id + '\', \'700px\', \'400px\')" >新增键值</a>&nbsp;<a class="btn btn-xs btn-danger" onclick="del(\'' + data.id + '\')" >删除</a>'
+                    }
+                } ]
+        });
+
+        $('#dict_tab tbody').on( 'click', 'tr', function () {
+            if ( $(this).hasClass('selected') ) {
+                $(this).removeClass('selected');
+            }
+            else {
+                dict_tab.$('tr.selected').removeClass('selected');
+                $(this).addClass('selected');
+            }
+        });
+
+        $("#checkAll").click(function() {
+            if ($("#checkAll").is(":checked")) {
+                return $(".table input[type=checkbox]").each(function() {
+                    return $(this).prop("checked", true);
+                });
+            } else {
+                return $(".table input[type=checkbox]").each(function() {
+                    return $(this).prop("checked", false);
+                });
+            }
+        });
+
+        $("#btnSearch").on("click",function(){
+            dict_tab.ajax.reload();
+        });
+        
+        // 确保分页控件显示
+        $('.dataTables_paginate').css('display', 'block');
+        $('.dataTables_info').css('display', 'block');
+        
+        // 添加CSS样式确保分页按钮正常显示
+        $("<style>")
+            .prop("type", "text/css")
+            .html(`
+                /* 分页容器样式 */
+                .dataTables_paginate {
+                    display: flex !important;
+                    justify-content: center;
+                    margin-top: 15px;
+                    margin-bottom: 10px;
+                }
+                
+                /* 分页按钮通用样式 */
+                .dataTables_paginate .paginate_button {
+                    display: inline-block;
+                    min-width: 32px;
+                    height: 32px;
+                    line-height: 30px;
+                    padding: 0;
+                    margin: 0 4px;
+                    text-align: center;
+                    border: 1px solid #d9d9d9;
+                    border-radius: 2px;
+                    cursor: pointer;
+                    color: rgba(0, 0, 0, 0.85);
+                    background-color: #fff;
+                    box-sizing: border-box;
+                    font-size: 14px;
+                }
+                
+                /* 当前页按钮样式 */
+                .dataTables_paginate .paginate_button.current {
+                    color: #fff !important;
+                    background-color: #1890ff;
+                    border-color: #1890ff;
+                    box-shadow: none;
+                }
+                
+                /* 禁用按钮样式 */
+                .dataTables_paginate .paginate_button.disabled {
+                    color: rgba(0, 0, 0, 0.25) !important;
+                    border-color: #d9d9d9;
+                    background-color: #f5f5f5;
+                    cursor: not-allowed;
+                }
+                
+                /* 鼠标悬停样式 */
+                .dataTables_paginate .paginate_button:not(.current):not(.disabled):hover {
+                    color: #1890ff !important;
+                    border-color: #1890ff;
+                    background-color: #fff;
+                }
+                
+                /* 分页信息样式 */
+                .dataTables_info {
+                    display: block !important;
+                    padding-top: 8px;
+                    color: rgba(0, 0, 0, 0.65);
+                    text-align: center;
+                    margin: 0;
+                    font-size: 14px;
+                }
+            `)
+            .appendTo("head");
+    });
+</script>

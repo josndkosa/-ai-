@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="" name="description" />
+<meta content="" name="author" />
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+	
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/bootstrap-select/css/bootstrap-select.min.css">
+<!-- Font Awesome -->
+<link
+	href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css"
+	rel="stylesheet" />
+<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+<!-- Theme style -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<!-- nice-validator-1.0.8 -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/plugins/niceValidator/jquery.validator.css">
+
+<link rel="stylesheet"
+	href="${request.contextPath}/static/plugins/bootstrap-switch/css/bootstrap-switch.css">
+
+<link rel="stylesheet"
+	href="${request.contextPath}/static/css/style.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/plugins/webuploader-0.1.5/webuploader.css">
+</head>
+<body>
+	<div class="body-content-main" style="width:90%;">
+		<form id="editForm">
+			<div class="formDiv">
+				<div class="widget-body">
+					<table class="form" style="margin-top: 25px;">
+						<tr>
+							<th class="formTitle">
+								<label for="shortName" class="control-label">请输入原密码</label>
+							</th>
+							<td class="formValue">
+								<input type="password" id="oldPwd" name="oldPwd" placeholder="请输入原密码" class="form-control" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="fullName" class="control-label">请输入新密码</label>
+							</th>
+							<td class="formValue">
+								<input type="password" id="newPwd1" name="newPwd" placeholder="请输入新密码" class="form-control" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="fullName" class="control-label">请输入新密码</label>
+							</th>
+							<td class="formValue">
+								<input type="password" id="newPwd2" placeholder="请输入新密码" class="form-control" />
+							</td>
+						</tr>
+					</table>
+					<div class="footer-btns">
+						<a id="btn_save" class="btn btn-primary btn-primary-self-sure">保存</a>
+						<a href="javascript:closeCurrentIf()" class="btn btn-primary btn-primary-self-cancel">取消</a>
+					</div>
+				</div>
+			</div>
+	</div>
+	</form>
+	<div id="container" style="display: none;"></div>
+	<div id="searchResultPanel" class="searchResultDiv"></div>
+	</div>
+</body>
+</html>
+
+<script
+	src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script
+	src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+
+<script src="${request.contextPath}/static/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+
+<!-- nice-validator-1.0.8 -->
+<script
+	src="${request.contextPath}/static/plugins/niceValidator/jquery.validator.min.js"></script>
+<script
+	src="${request.contextPath}/static/plugins/niceValidator/local/zh-CN.js"></script>
+
+<script type="text/javascript"
+	src="${request.contextPath}/static/plugins/bootstrap-switch/js/bootstrap-switch.js"></script>
+<script type="text/javascript"
+	src="${request.contextPath}/static/js/common.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+<script src="${request.contextPath}/static/js/script.js"></script>
+<!-- 百度地图 -->
+<script type="text/javascript"
+	src="http://api.map.baidu.com/api?v=2.0&ak=D3854157d18c7b08f51e3728d0465b85"></script>
+<script type="text/javascript"
+	src="${request.contextPath}/static/js/baidumap.js"></script>
+<script
+	src="${request.contextPath}/static/plugins/webuploader-0.1.5/webuploader.min.js"></script>
+<script src="${request.contextPath}/static/plugins/localResize/lrz.bundle.js"></script>
+
+<script type="text/javascript">
+	var lock = false;
+	$(function() {
+		$("#editForm").validator({
+			theme : "yellow_top",
+			valid : function(form) {
+                lock = checkPwd();
+                if (lock) {return;}
+				var me = this;
+					// 提交表单之前，hold住表单，并且在以后每次hold住时执行回调
+					me.holdSubmit(true);
+					$.ajax({
+						url : "${ctxPath!}/admin/user/changePwd",
+						data : $("#editForm").serialize(),
+						type : "POST",
+						dataType : "json",
+						success : function(result) {
+							// 提交表单成功后，释放hold，就可以再次提交
+							if (result.code == 0) {
+								showSuccessDialog({
+									msg:"数据保存成功",
+									fn:function(){
+										$.fn.modalClose();
+										window.location.href = '${ctxPath!}/logout';
+									}
+								});
+							} else {
+								showWarningDialog({msg:result.message});
+								me.holdSubmit(false);
+	                            lock = false;
+							}
+						},
+						error : function() {
+							me.holdSubmit(false);
+                            lock = false;
+						}
+					});
+			}
+		}).on("click", "#btn_save", function(e) {
+			$(e.delegateTarget).trigger("validate");
+		});
+		$("#btn_close").click(function() {
+			$.fn.modalClose();
+		});
+		
+	});
+	function checkPwd(){
+		if ($("#newPwd1").val() == $("#newPwd2").val()) {
+			return false;
+		} else {
+			showWarningDialog({msg:"两次输入的新密码不一致，请核对后输入"});
+			return true;
+		}
+	}
+</script>

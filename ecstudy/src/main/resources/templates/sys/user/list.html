@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+    <meta charset="utf-8" />
+    <title>公路运输管理平台</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="" name="description" />
+    <meta content="" name="author" />
+    <!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/plugins/bootstrap-select/css/bootstrap-select.min.css">
+<!-- 滚动条 -->	
+<!-- Theme style -->
+<link rel="stylesheet"
+	href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet"
+	href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<link
+	href="${request.contextPath}/static/min/css/supershopui.common.min.css"
+	rel="stylesheet" />
+<!--  notification -->
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-default.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-attached.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/notification/ns-style-growl.css">
+	<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+
+<link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+    
+   <style>
+	html,body{
+		height:100%;
+	}
+    .nav-tabs {
+        margin-bottom: 20px;
+        border-bottom: 1px solid #ddd;
+    }
+    .nav-tabs > li.active > a, 
+    .nav-tabs > li.active > a:hover, 
+    .nav-tabs > li.active > a:focus {
+        color: #555;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-bottom-color: transparent;
+        cursor: default;
+    }
+    .tab-content {
+        padding: 10px 0;
+    }
+    /* 外部用户映射表格美化 */
+    #external_user_tab {
+        border-radius: 5px;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    #external_user_tab thead th {
+        background: #f8f9fa !important;
+        font-weight: bold;
+        padding: 12px 8px !important;
+        color: #333;
+        border-bottom: 2px solid #ddd;
+    }
+    #external_user_tab tbody td {
+        padding: 10px 8px !important;
+        vertical-align: middle;
+    }
+    #external_user_tab tbody tr:hover {
+        background-color: #f5f9ff !important;
+    }
+    .search-panel {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .search-panel .form-group {
+        margin-right: 15px;
+    }
+    .search-panel label {
+        font-weight: normal;
+        margin-right: 5px;
+    }
+    /* 美化整体按钮 */
+    .panel-btn-div {
+        margin-bottom: 20px;
+    }
+    .panel-btn-div .btn {
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+</style>
+</head>
+
+<body>
+    <section class="content" style="background-color:#F3F7FA;">
+    	<div class="content-title">
+			<div class="panel-url">
+				<span><a href="javascript:toDashboard()">首页</a><span class="separator">/</span></span>
+				<span>系统管理<span class="separator">/</span></span>
+				<span>用户管理</span>
+			</div>
+			<div class="panel-search-form">
+				<form id="searchForm" method="post" action="${ctxPath!}/tms/client/list">
+					<input type="text" id="loginName" name="loginName" onkeydown="keyDown(event)" class="form-control" maxlength="20"
+						placeholder="请输入登录名">
+					<a id="btnSearch" class="btn btn-primary btn-sm lr-search">查 询</a>
+				</form>
+			</div>
+		</div>
+        <div class="center-Panel">
+            <!-- 选项卡导航 -->
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="active"><a href="#internal-users" role="tab" data-toggle="tab">内部用户</a></li>
+                <li><a href="#external-users" role="tab" data-toggle="tab">外部用户映射</a></li>
+            </ul>
+            
+            <!-- 选项卡内容 -->
+            <div class="tab-content">
+                <!-- 内部用户选项卡 -->
+                <div class="tab-pane active" id="internal-users">
+        	<div class="panel-btn-div">
+				<a class="btn btn-primary self-btn-insert btn-sm " onclick="javascript:add();">+ 新增</a> 
+				<a class="btn btn-primary self-btn-space btn-sm" onclick="javascript:mod();">修改</a> 
+				<a class="btn btn-primary self-btn-space btn-sm " onclick="javascript:detail();">详情</a>
+				<a class="btn btn-primary self-btn-space btn-sm " onclick="javascript:del();">删除</a>
+			</div>
+            <div class="self-grid-panel">
+                <table id="user_tab" class="table-striped table-condensed table-hover table" >
+                    <thead>
+                    <tr style="background-color:#F3F9FF !important;">
+                        <th></th>
+                        <th>登录名</th>
+                        <th>姓名</th>
+                        <th>手机号码</th>
+                    </tr>
+                    </thead>
+                </table>
+                    </div>
+                </div>
+                
+                <!-- 外部用户选项卡 -->
+                <div class="tab-pane" id="external-users">
+                    <div class="panel-btn-div">
+                        <a class="btn btn-primary self-btn-insert btn-sm" onclick="javascript:addExternalUser();" style="margin-right: 8px;">
+                            <i class="glyphicon glyphicon-plus"></i> 新增
+                        </a> 
+                        <a class="btn btn-info self-btn-space btn-sm" onclick="javascript:modExternalUser();" style="margin-right: 8px;">
+                            <i class="glyphicon glyphicon-edit"></i> 修改
+                        </a> 
+                        <a class="btn btn-danger self-btn-space btn-sm" onclick="javascript:delExternalUser();">
+                            <i class="glyphicon glyphicon-trash"></i> 删除
+                        </a>
+                    </div>
+                    <div class="search-panel">
+                        <form id="externalSearchForm" class="form-inline">
+                            <div class="form-group">
+                                <label for="externalUsername">用户名:</label>
+                                <input type="text" class="form-control input-sm" id="externalUsername" name="externalUsername" placeholder="请输入用户名">
+                            </div>
+                            <div class="form-group">
+                                <label for="systemCode">系统代码:</label>
+                                <input type="text" class="form-control input-sm" id="systemCode" name="systemCode" placeholder="请输入系统代码">
+                            </div>
+                            <div class="form-group">
+                                <label for="externalUserId">外部用户ID:</label>
+                                <input type="text" class="form-control input-sm" id="externalUserId" name="externalUserId" placeholder="请输入外部用户ID">
+                            </div>
+                            <button type="button" id="btnExternalSearch" class="btn btn-primary btn-sm" style="margin-left: 10px;">
+                                <i class="glyphicon glyphicon-search"></i> 搜索
+                            </button>
+                            <button type="reset" class="btn btn-default btn-sm">
+                                <i class="glyphicon glyphicon-refresh"></i> 重置
+                            </button>
+                        </form>
+                    </div>
+                    <div class="self-grid-panel">
+                        <table id="external_user_tab" class="table-striped table-condensed table-hover table" >
+                            <thead>
+                            <tr style="background-color:#F3F9FF !important;">
+                                <th></th>
+                                <th>外部用户ID</th>
+                                <th>用户名</th>
+                                <th>系统代码</th>
+                                <th>内部用户ID</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>更新时间</th>
+                            </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    </body>
+</html>
+
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+<script
+	src="${request.contextPath}/static/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+
+<!-- DataTables -->
+<script src="${request.contextPath}/static/plugins/datatables/jquery.dataTables.min.js"></script>
+<script src="${request.contextPath}/static/plugins/datatables/dataTables.bootstrap.min.js"></script>
+
+
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+
+<script type="text/javascript">
+
+    $(function () {
+
+        //初始化表格
+        var no=0;
+        var user_tab = $('#user_tab').DataTable( {
+            "dom": 'tip',
+            "processing": true,
+            "searching": false,
+            "serverSide": true,   //启用服务器端分页
+            "bInfo": false,
+            "ordering": false,
+            "language": {
+                "url": "/static/plugins/datatables/language.json"
+            },
+            "ajax": {"url":"${ctxPath!}/admin/user/list","type":"post"},
+            "columns": [
+                {"data": null, "orderable": false, "defaultContent": ""},
+                { "data": "loginName" },
+                { "data": "name" },
+                { "data": "mobile"}
+            ],
+            "fnFooterCallback" : function(nFoot, data) {
+				modalPageFooter(data);
+			},
+            "columnDefs": [
+                {
+                    targets: 0,
+                    data: null,
+                    render : function(data) {
+						return "<input type='checkbox'  id='id' name='ids' value='"
+								+ data.id + "'><label class='self-box-label'></label>";
+					}
+                }]
+        }).on('preXhr.dt', function ( e, settings, data ) {
+            no = 0;
+        });
+
+        $('#user_tab tbody').on('click', 'tr', function() {
+			if ($(this).hasClass('selected')) {
+				$(this).removeClass('selected');
+				$(this).find('input[type="checkbox"]').prop("checked", !$(this).find('input[type="checkbox"]').prop("checked"));
+			} else {
+				user_tab.$('tr.selected').removeClass('selected');
+				$(this).addClass('selected');
+				$(this).find('input[type="checkbox"]').prop("checked", !$(this).find('input[type="checkbox"]').prop("checked"));
+			}
+		});
+
+        $("#btnSearch").on("click",function(){
+            $.reloadTable(user_tab, $("#searchForm").serializeObject());
+        });
+
+        // 初始化外部用户表格
+        var external_user_tab = $('#external_user_tab').DataTable({
+            "dom": 'tip',
+            "processing": true,
+            "searching": false,
+            "serverSide": true,   //启用服务器端分页
+            "bInfo": false,
+            "ordering": false,
+            "language": {
+                "url": "/static/plugins/datatables/language.json"
+            },
+            "ajax": {"url":"${ctxPath!}/admin/externaluser/list","type":"post"},
+            "columns": [
+                {"data": null, "orderable": false, "defaultContent": ""},
+                { "data": "externalUserId" },
+                { "data": "externalUsername" },
+                { "data": "systemCode" },
+                { "data": "userId" },
+                { "data": "enabled", "render": function(data) {
+                    // 优化状态显示
+                    if (data == 1 || data === '1' || data === true || data === 'true') {
+                        return '<span class="label label-success" style="font-size: 12px; padding: 5px 10px; display: inline-block; text-align: center; min-width: 60px;">启用</span>';
+                    } else {
+                        return '<span class="label label-danger" style="font-size: 12px; padding: 5px 10px; display: inline-block; text-align: center; min-width: 60px;">禁用</span>';
+                    }
+                }},
+                { "data": "createTime", "render": function(data) {
+                    return data ? new Date(data).toLocaleString('zh-CN', {
+                        year: 'numeric', 
+                        month: '2-digit', 
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/\//g, '-') : '';
+                }},
+                { "data": "updateTime", "defaultContent": "", "render": function(data) {
+                    return data ? new Date(data).toLocaleString('zh-CN', {
+                        year: 'numeric', 
+                        month: '2-digit', 
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    }).replace(/\//g, '-') : '';
+                }}
+            ],
+            "fnFooterCallback" : function(nFoot, data) {
+                modalPageFooter(data);
+            },
+            "columnDefs": [
+                {
+                    targets: 0,
+                    data: null,
+                    render : function(data) {
+                        return "<input type='checkbox'  id='externalId' name='externalIds' value='"
+                            + data.id + "'><label class='self-box-label'></label>";
+                    }
+                }]
+        }).on('preXhr.dt', function ( e, settings, data ) {
+            no = 0;
+        });
+        
+        $('#external_user_tab tbody').on('click', 'tr', function() {
+            if ($(this).hasClass('selected')) {
+                $(this).removeClass('selected');
+                $(this).find('input[type="checkbox"]').prop("checked", !$(this).find('input[type="checkbox"]').prop("checked"));
+            } else {
+                external_user_tab.$('tr.selected').removeClass('selected');
+                $(this).addClass('selected');
+                $(this).find('input[type="checkbox"]').prop("checked", !$(this).find('input[type="checkbox"]').prop("checked"));
+            }
+        });
+        
+        $("#btnExternalSearch").on("click", function(){
+            $.reloadTable(external_user_tab, $("#externalSearchForm").serializeObject());
+        });
+        
+        // 选项卡切换事件
+        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            // 重新调整表格列宽
+            if ($(e.target).attr('href') === '#external-users') {
+                external_user_tab.columns.adjust().draw();
+            } else {
+                user_tab.columns.adjust().draw();
+            }
+        });
+    });
+	function keyDown(ev){
+		if (ev.keyCode == 13) {
+			$.reloadTable(grantType_tab, $("#searchForm").serializeObject());
+		}
+	}
+	
+	function add() {
+		openForm('client', '新增用户',
+				'${ctxPath!}/admin/user/form', '800px', '400px');
+		
+	}
+	
+	function mod(operateId){
+		var id = "";
+		if(operateId){
+			id = operateId;
+		}else{
+			var iptChecked = $('input[name="ids"]:checked');
+			if(iptChecked.length == 0){
+				showWarningDialog({msg:"请选择要修改的用户"});
+			}else if(iptChecked.length > 1){
+				showWarningDialog({msg:"只能选择一条信息进行修改"});
+			}else{
+				id = iptChecked.attr('value');
+			}	
+		}
+		if(id){
+			openForm('client', '修改用户信息',
+					'${ctxPath!}/admin/user/form?id='+id, '800px', '400px');	
+		}
+	}
+	function detail(operateId){
+		var id = "";
+		if(operateId){
+			id = operateId;
+		}else{
+			var iptChecked = $('input[name="ids"]:checked');
+			if(iptChecked.length == 0){
+				showWarningDialog({msg:"请选择要查看的用户"});
+			}else if(iptChecked.length > 1){
+				showWarningDialog({msg:"只能选择一条信息进行查看"});
+			}else{
+				id = iptChecked.attr('value');
+			}	
+		}
+		if(id){
+			openForm('client', '用户详情',
+					'${ctxPath!}/admin/user/form?id='+id+'&type=detail', '800px', '450px');	
+		}
+	}
+	
+function del(operateId){
+		var ids = "";
+		if(operateId){
+			ids = operateId;
+		}else{
+            var iptChecked = $('input[name="ids"]:checked');
+			if(iptChecked.length == 0){
+				showWarningDialog({msg:"请选择要删除的用户"});
+			}else{
+				iptChecked.each(function(i,v){
+					var id = $(v).attr('value');
+					if(!id){
+						return;
+					}
+					if(ids == ""){
+						ids += id;
+					}else{
+						ids += ","+id;
+					}
+				});					
+			}
+		}
+		if(ids){
+			showDelDialog({msg:"确定删除所选用户吗?",back:function(){
+				$.ajax({
+					url:"${ctxPath!}/admin/user/delete?ids=" + ids,
+					type:"GET",
+					dataType:"json",
+					success:function(result){
+						if(result.code == 0){
+							showSuccessDialog({
+								msg:"删除成功",
+								fn:function(){
+									$("#btnSearch").click();	
+								}
+							});
+						}else{
+							showFailDialog({title:"删除失败",msg:result.message});
+						}
+					}
+				})
+			}});
+		}
+	}
+
+    // 外部用户管理功能
+    function addExternalUser() {
+        openForm('external', '新增外部用户映射',
+                '${ctxPath!}/admin/externaluser/form', '800px', '400px');
+    }
+    
+    function modExternalUser() {
+        var iptChecked = $('input[name="externalIds"]:checked');
+        if(iptChecked.length == 0){
+            showWarningDialog({msg:"请选择要修改的外部用户"});
+            return;
+        }
+        if(iptChecked.length > 1){
+            showWarningDialog({msg:"只能选择一条信息进行修改"});
+            return;
+        }
+        
+        // 获取选中行的数据
+        var row = $('#external_user_tab').DataTable().row(iptChecked.closest('tr')).data();
+        openForm('external', '修改外部用户映射',
+                '${ctxPath!}/admin/externaluser/form?externalUserId=' + row.externalUserId + '&systemCode=' + row.systemCode, '800px', '400px');
+    }
+    
+    function delExternalUser() {
+        var ids = "";
+        var iptChecked = $('input[name="externalIds"]:checked');
+        if(iptChecked.length == 0){
+            showWarningDialog({msg:"请选择要删除的外部用户"});
+            return;
+        }
+        
+        iptChecked.each(function(i,v){
+            var id = $(v).attr('value');
+            if(!id){
+                return;
+            }
+            if(ids == ""){
+                ids += id;
+            }else{
+                ids += ","+id;
+            }
+        });
+        
+        if(ids){
+            showDelDialog({msg:"确定删除所选外部用户映射吗?",back:function(){
+                $.ajax({
+                    url:"${ctxPath!}/admin/externaluser/delete",
+                    type:"POST",
+                    data: {id: ids},
+                    dataType:"json",
+                    success:function(result){
+                        if(result.code == 0){
+                            showSuccessDialog({
+                                msg:"删除成功",
+                                fn:function(){
+                                    $("#btnExternalSearch").click();	
+                                }
+                            });
+                        }else{
+                            showFailDialog({title:"删除失败",msg:result.message});
+                        }
+                    }
+                })
+            }});
+        }
+    }
+</script>

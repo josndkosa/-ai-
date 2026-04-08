@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if !IE]><!-->
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<!--<![endif]-->
+<!-- BEGIN HEAD -->
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1" name="viewport" />
+<meta content="" name="description" />
+<meta content="" name="author" />
+<!-- Bootstrap 3.3.6 -->
+<link rel="stylesheet" href="${request.contextPath}/static/ui/global/bootstrap/css/bootstrap.min.css">
+
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/select2/css/select2.css">
+<!-- Font Awesome -->
+<link href="${request.contextPath}/static/ui/global/font-awesome/css/font-awesome.css" rel="stylesheet" />
+<link href="${request.contextPath}/static/fonts/iconfont/iconfont.css" rel="stylesheet" />
+<!-- Theme style -->
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/AdminLTE.css">
+<link rel="stylesheet" href="${request.contextPath}/static/adminlte/dist/css/skins/_all-skins.min.css">
+<!-- nice-validator-1.0.8 -->
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/niceValidator/jquery.validator.css">
+
+<link rel="stylesheet" href="/static/plugins/bootstrap-switch/css/bootstrap-switch.css">
+
+<link rel="stylesheet" href="${request.contextPath}/static/css/style.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/webuploader-0.1.5/webuploader.css">
+<link rel="stylesheet" href="${request.contextPath}/static/plugins/kindeditor-4.1.10/themes/default/default.css">
+<link href="${request.contextPath}/static/plugins/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet" media="screen">
+<style>
+	 .img img{
+	    margin: 0 auto;
+		max-width: 100%;
+		max-height: 80px;
+	}
+	.box{
+		border-top: transparent;
+	}
+	.ke-container{
+		margin-left: 5%;
+	}
+</style>
+</head>
+<body>
+	<div class="body-content-main" style="width:90%;">
+		<form id="editForm">
+			<input type="hidden" id="id" name="id" value="${book.id!}">
+			<div class="formDiv">
+				<div class="widget-body">
+					<table class="form" style="margin-top: 25px;">
+						<tr>
+							<th class="formTitle">
+								<label for="bookName" class="control-label required">书名</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="bookName" name="bookName" placeholder="书名" class="form-control " value="${book.bookName!}" maxlength="50" />
+							</td>
+							<th class="formTitle">
+								<label for="subtitle" class="control-label">副标题</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="subtitle" name="subtitle" placeholder="副标题" class="form-control " value="${book.subtitle!}" maxlength="50" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="author" class="control-label required">作者</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="author" name="author" placeholder="作者" class="form-control " value="${book.author!}" maxlength="20" />
+							</td>
+							<th class="formTitle">
+								<label for="publicationDate" class="control-label">出版日期</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="publicationDate" name="publicationDate" placeholder="出版日期" class="form-control " value="${publicationDateStr!}" maxlength="20" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="publisher" class="control-label required">出版社</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="publisher" name="publisher" placeholder="出版社" class="form-control " value="${book.publisher!}" />
+							</td>
+							<th class="formTitle">
+								<label for="isbn" class="control-label required">ISBN编码</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="isbn" name="isbn" placeholder="ISBN编码" class="form-control " value="${book.isbn!}" />
+							</td>
+						</tr>
+						<tr>
+							<th class="formTitle">
+								<label for="genre" class="control-label">书籍类型</label>
+							</th>
+							<td class="formValue">
+								<select name="genre" class="form-control select2" style="width: 100%;">
+									@if (book.genre==null)
+										@for(dict in dictList){
+											<option value="${dict.value!}">${dict.label!}</option>
+										@}
+									@else{
+										@for(dict in dictList){
+											@if (book.genre == dict.value){
+												<option value="${dict.value!}" selected>${dict.label!}</option>
+											@} else {
+												<option value="${dict.value!}">${dict.label!}</option>
+											@}
+										@}
+									@}
+								</select>
+
+
+							</td>
+							<th class="formTitle">
+								<label for="edition" class="control-label">版本号</label>
+							</th>
+							<td class="formValue">
+								<input type="text" id="edition" name="edition" placeholder="版本号" class="form-control " value="${book.edition!}" />
+							</td>
+						</tr>
+						<tr>
+							<td colspan="4" style="text-align: center;">
+								<div class="box">
+									<!-- /.box-header -->
+									<div class="box-body pad">
+										<textarea class="textarea" name="description" placeholder="书籍简介" style="width: 90%; height: 200px;">
+											${book.description!}
+										</textarea>
+									</div>
+								</div>
+							</td>
+						</tr>
+					</table>
+					<div class="footer-btns abs-footer">
+						<a id="btn_save" class="btn btn-primary btn-primary-self-sure">保存</a>
+						<a href="javascript:closeCurrentIf()" class="btn btn-primary btn-primary-self-cancel">取消</a>
+					</div>
+				</div>
+			</div>
+		</form>
+		<form id="fileForm" method="post" enctype="multipart/form-data">
+			<input type="file" id="file" name="file" style="left:-9999px;position:absolute;">
+			<input type="hidden" name="pathCode" value="uias"/>
+		</form>
+	</div>
+</body>
+</html>
+
+<script src="${request.contextPath}/static/ui/global/jQuery/jquery-1.9.1.min.js"></script>
+<!-- Bootstrap 3.3.6 -->
+<script src="${request.contextPath}/static/ui/global/bootstrap/js/bootstrap.min.js"></script>
+
+<script src="${request.contextPath}/static/plugins/select2/js/select2.js"></script>
+
+<!-- nice-validator-1.0.8 -->
+<script src="${request.contextPath}/static/plugins/niceValidator/jquery.validator.min.js"></script>
+<script src="${request.contextPath}/static/plugins/niceValidator/local/zh-CN.js"></script>
+
+<script type="text/javascript" src="/static/plugins/bootstrap-switch/js/bootstrap-switch.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/js/common.js"></script>
+<script src="${request.contextPath}/static/min/js/supershopui.common.js"></script>
+<script src="${request.contextPath}/static/js/script.js"></script>
+<script src="${request.contextPath}/static/plugins/kindeditor-4.1.10/kindeditor-min.js"></script>
+<script src="${request.contextPath}/static/plugins/kindeditor-4.1.10/lang/zh_CN.js"></script>
+<script type="text/javascript" src="${request.contextPath}/static/plugins/datetimepicker/js/bootstrap-datetimepicker.js" charset="UTF-8"></script>
+<script type="text/javascript" src="${request.contextPath}/static/plugins/datetimepicker/js/locales/bootstrap-datetimepicker.fr.js" charset="UTF-8"></script>
+<script type="text/javascript">
+	let lock = false; //用一个变量加锁
+	let editor;
+	$(function() {
+		$(".select2").select2();
+		$("#editForm").validator({
+			fields : {
+				bookName : "书名:required;",
+				author: "作者:required;",
+				publisher: "出版社:required;",
+				isbn: "isbn编码:required;",
+				description : "书籍简介:required;"
+			},
+			theme : "yellow_top",
+			valid : function(form) {
+                if (lock) {return;}
+                lock = true;
+				var me = this;
+				// 提交表单之前，hold住表单，并且在以后每次hold住时执行回调
+				me.holdSubmit(true);
+				$.ajax({
+					url : "${ctxPath!}/tcms/book/save",
+					data : $("#editForm").serialize(),
+					type : "POST",
+					dataType : "json",
+					success : function(result) {
+						// 提交表单成功后，释放hold，就可以再次提交
+						if (result.code == 0) {
+							showSuccessDialog({
+								msg:"书籍保存成功",
+								fn:function(){
+									$.fn.modalClose();
+									top.refreshTab();
+								}
+							});
+						} else {
+							showWarningDialog({msg:result.message});
+							me.holdSubmit(false);
+							lock = false;
+						}
+					},
+					error : function() {
+						me.holdSubmit(false);
+						lock = false;
+					}
+				});
+			}
+		}).on("click", "#btn_save", function(e) {
+			editor.sync();
+			$(e.delegateTarget).trigger("validate");
+		});
+		$("#btn_close").click(function() {
+			$.fn.modalClose();
+		});
+		// 初始化富文本
+		initEdit()
+
+		$('#publicationDate').datetimepicker({
+			language:  'zh',
+			autoclose: true,
+			startView: 2,
+			minView: 2,
+			clearBtn: true,
+			todayBtn: true,
+			forceParse: 0,
+			format: "yyyy-mm-dd"
+		});
+	});
+
+	function initEdit(){
+		KindEditor.ready(function(K) {
+			editor = K.create('textarea[name="description"]', {
+				resizeType : 1,
+				allowPreviewEmoticons : false,
+				allowImageUpload : false,
+				items : [
+					'fontname', 'fontsize', '|', 'forecolor', 'hilitecolor', 'bold', 'italic', 'underline',
+					'removeformat', '|', 'justifyleft', 'justifycenter', 'justifyright', 'insertorderedlist',
+					'insertunorderedlist', '|', 'emoticons', 'image', 'link']
+			});
+		});
+	}
+
+</script>

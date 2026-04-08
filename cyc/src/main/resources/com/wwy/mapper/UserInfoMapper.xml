@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wwy.mapper.UserInfoMapper">
+
+    <update id="updateUserInfo" parameterType="com.wwy.pojo.UserInfo">
+        update user_info
+        <trim prefix="set" suffixOverrides=",">
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="phoneNumber != null">
+                phone_number = #{phoneNumber},
+            </if>
+            <if test="avatarUrl != null">
+                avatar_url = #{avatarUrl},
+            </if>
+            <if test="email != null">
+                email = #{email},
+            </if>
+            <if test="age != null">
+                age = #{age},
+            </if>
+            <if test="educationLevel != null">
+                education_level = #{educationLevel},
+            </if>
+            <if test="address != null">
+                address = #{address},
+            </if>
+            <if test="interests != null">
+                interests = #{interests},
+            </if>
+            <if test="profession != null">
+                profession = #{profession},
+            </if>
+            <if test="jobYears != null">
+                job_years = #{jobYears},
+            </if>
+            <if test="skills != null">
+                skills = #{skills},
+            </if>
+            <if test="targetPosition != null">
+                target_position = #{targetPosition},
+            </if>
+        </trim>
+        where user_id = #{userId}
+    </update>
+
+    <select id="getUserInfo" resultType="com.wwy.pojo.UserInfo">
+        select t1.user_id, t1.username, t1.password, t1.role, t1.created_at, 
+               t2.name, t2.phone_number, t2.avatar_url, t2.email, t2.age, 
+               t2.education_level, t2.address, t2.interests, t2.profession, 
+               t2.job_years, t2.skills, t2.target_position, t2.interview_count, 
+               t2.last_interview_date
+        from users t1
+        left join user_info t2 on t1.user_id = t2.user_id where t1.user_id = #{userId}
+     </select>
+
+</mapper>
